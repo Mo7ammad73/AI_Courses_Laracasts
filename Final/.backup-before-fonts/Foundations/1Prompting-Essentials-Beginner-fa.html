@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای نهایی: اصول و مبانی Prompting</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171d2b; --card2:#1d2535; --ink:#e8edf5;
+    --muted:#9aa7bd; --accent:#ff5252; --accent2:#4f9cff; --green:#34d399;
+    --amber:#ffd479; --line:#2a3346; --code:#0b0f18;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;
+    line-height:2; font-size:17px;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:32px 20px 80px}
+  header.hero{
+    background:linear-gradient(135deg,#1d2535,#11324a);
+    border:1px solid var(--line); border-radius:18px; padding:34px 28px; margin-bottom:28px;
+  }
+  header.hero .badge{display:inline-block;background:var(--accent);color:#fff;
+    font-size:13px;padding:4px 12px;border-radius:20px;margin-bottom:14px}
+  header.hero h1{margin:0 0 10px;font-size:30px;line-height:1.5}
+  header.hero .meta{color:var(--muted);font-size:15px}
+  header.hero .meta span{margin-left:14px}
+  h2{font-size:23px;margin:46px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+    background:var(--accent);color:#fff;border-radius:50%;font-weight:800;margin-left:10px;font-size:18px}
+  h3{font-size:19px;color:var(--accent2);margin:26px 0 10px}
+  p{margin:12px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+  .quote{border-right:4px solid var(--accent);background:var(--card2);
+    padding:14px 18px;border-radius:10px;margin:18px 0;color:#ffe;font-weight:600}
+  .good{border-right:4px solid var(--green);background:rgba(52,211,153,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .bad{border-right:4px solid var(--accent);background:rgba(255,82,82,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  code{background:var(--code);padding:2px 7px;border-radius:6px;color:var(--amber);
+    font-family:"Courier New",monospace;font-size:.92em;direction:ltr;display:inline-block}
+  table{width:100%;border-collapse:collapse;margin:18px 0;background:var(--card);
+    border-radius:12px;overflow:hidden}
+  th,td{padding:12px 14px;border:1px solid var(--line);text-align:right}
+  th{background:var(--card2);color:var(--accent2)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  ol li,ul li{margin:8px 0}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps li{position:relative;padding:14px 56px 14px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;margin:12px 0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;
+    right:14px;top:14px;width:30px;height:30px;background:var(--accent);color:#fff;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .note{background:rgba(79,156,255,.08);border:1px dashed var(--accent2);
+    border-radius:12px;padding:16px 18px;margin:24px 0;color:var(--muted);font-size:15px}
+  .key{font-weight:800;color:var(--green)}
+  footer{margin-top:50px;color:var(--muted);font-size:14px;text-align:center}
+
+  /* ===== Visual diagram system ===== */
+  .figure{background:#101626;border:1px solid var(--line);border-radius:16px;
+    padding:26px 22px;margin:22px 0;text-align:center}
+  .figure .cap{display:block;color:var(--muted);font-size:13px;margin-top:14px}
+
+  /* node boxes */
+  .node{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--card2);border:2px solid var(--accent2);border-radius:12px;
+    padding:12px 16px;min-width:120px;font-weight:700;font-size:15px;color:var(--ink)}
+  .node small{font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+  .node.red{border-color:var(--accent)} .node.green{border-color:var(--green)}
+  .node.amber{border-color:var(--amber)}
+
+  /* flex flow rows */
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+  .flow.vert{flex-direction:column}
+  .arrow{color:var(--accent2);font-size:24px;line-height:1;font-weight:800}
+  .arrow.down{transform:rotate(-90deg)}
+
+  /* tree (overview map) */
+  .tree-top{display:flex;justify-content:center;margin-bottom:8px}
+  .tree-branches{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:8px 0}
+  .connector{height:26px;width:2px;background:var(--line);margin:0 auto}
+
+  /* comparison split */
+  .split{display:flex;gap:18px;flex-wrap:wrap}
+  .split .col{flex:1;min-width:240px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:16px}
+  .split .col.bad-col{border-top:4px solid var(--accent)}
+  .split .col.good-col{border-top:4px solid var(--green)}
+  .split h4{margin:0 0 12px;font-size:17px}
+
+  /* decision diamond */
+  .diamond{width:130px;height:130px;background:var(--card2);border:2px solid var(--amber);
+    transform:rotate(45deg);display:flex;align-items:center;justify-content:center;margin:6px auto}
+  .diamond span{transform:rotate(-45deg);font-weight:700;color:var(--amber)}
+  .branch-labels{display:flex;justify-content:space-between;max-width:360px;margin:4px auto;
+    color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">راهنمای کاربردی — اصول Prompting</span>
+    <h1>🎓 اصول و مبانی Prompting</h1>
+    <div class="meta">
+      <span>📚 راهنمای جامع استفاده از هوش مصنوعی در توسعه</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <h3 style="margin-top:0">📌 این درس درباره‌ی چیست؟</h3>
+    <p>این درس به شما یاد می‌دهد چطور <b>به‌درستی با عاملِ هوش مصنوعی (AI Agent) صحبت کنید</b> تا خروجی باکیفیت و قابل‌اعتماد بگیرید. ایده‌ی اصلی این است:</p>
+    <div class="quote">هوش مصنوعی یک <b>ابزار حرفه‌ای</b> است، نه یک چت‌بات سرگرم‌کننده. هرچه دقیق‌تر و حرفه‌ای‌تر با آن صحبت کنید، نتیجه‌ی بهتری می‌گیرید.</div>
+    <p>در طول درس، یک مثال عملی پیاده‌سازی می‌شود: <span class="key">افزودن قابلیت Bookmark (نشانک‌گذاری) به یک اپلیکیشن لاراول</span>.</p>
+  </div>
+
+  <h2>🗺️ نقشه‌ی کلی درس</h2>
+  <div class="figure">
+    <div class="tree-top">
+      <div class="node red">اصول Prompting<small>Prompting Essentials</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="tree-branches">
+      <div class="node">۱) صریح باش<small>Be Explicit</small></div>
+      <div class="node">۲) کوچک فکر کن<small>Think Small</small></div>
+      <div class="node">۳) با تست بسنج<small>Verify with Tests</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="tree-top">
+      <div class="node green">توسعه‌ی هدایت‌شده توسط توسعه‌دهنده<small>Developer-Driven AI ←→ در برابر Vibe Coding</small></div>
+    </div>
+    <span class="cap">شکل ۱: ساختار کلی مفاهیم درس — سه اصل که در نهایت به یک فلسفه‌ی واحد می‌رسند</span>
+  </div>
+
+  <!-- مفهوم ۱ -->
+  <h2><span class="num">۱</span>صریح و شفاف باش (Be Explicit)</h2>
+  <p><b>صریح و شفاف باش</b> یعنی خواسته‌ات را با جزئیات کامل و بدون ابهام به AI بگویی، انگار که داری با یک برنامه‌نویس تازه‌کار صحبت می‌کنی.</p>
+  <p><b>دلیل استفاده:</b> هرچه درخواست دقیق‌تر باشد، AI کمتر به حدس و گمان می‌افتد و خروجی مطابق انتظارت خواهد بود — ابهام دشمن اصلی کیفیت است.</p>
+  <p>بزرگ‌ترین اشتباه تازه‌کارها درخواست‌های <b>مبهم و کوتاه</b> است. مثلاً:</p>
+  <div class="bad">❌ درخواست بد: «قابلیت bookmark اضافه کن.» — این جمله آن‌قدر باز است که هزار تفسیر دارد و خروجی مطابق ذهن شما نخواهد بود.</div>
+  <div class="good">✅ درخواست خوب: «یک قابلیت bookmark می‌خواهم. جدولی به نام <code>bookmarks</code> با ستون‌های <code>user_id</code> و <code>post_id</code> و timestamps لازم دارم. رابطه‌ی کاربر و پست many-to-many باشد. فعلاً فقط مایگریشن را بساز.»</div>
+  <div class="quote">نکته‌ی طلایی: <b>پُرگویی (Verbosity) در اینجا یک فضیلت است.</b> هرچه جزئیات بیشتری بدهید، حدس‌وگمان AI کمتر می‌شود.</div>
+
+  <div class="figure">
+    <div class="flow vert" style="gap:14px">
+      <div class="flow">
+        <div class="node red" style="min-width:150px">درخواست مبهم</div>
+        <span class="arrow">←</span>
+        <div class="node">AI حدس می‌زند</div>
+        <span class="arrow">←</span>
+        <div class="node">خروجی نامطمئن</div>
+        <span class="arrow">←</span>
+        <div class="node red">دوباره‌کاری 🔁</div>
+      </div>
+      <div class="flow">
+        <div class="node green" style="min-width:150px">درخواست صریح</div>
+        <span class="arrow">←</span>
+        <div class="node">AI دقیق می‌داند</div>
+        <span class="arrow">←</span>
+        <div class="node">خروجی دقیق</div>
+        <span class="arrow">←</span>
+        <div class="node green">پیشروی سریع 🚀</div>
+      </div>
+    </div>
+    <span class="cap">شکل ۲: مقایسه‌ی مسیر یک درخواست مبهم در برابر یک درخواست صریح (جریان از راست به چپ خوانده می‌شود)</span>
+  </div>
+
+  <!-- مفهوم ۲ -->
+  <h2><span class="num">۲</span>کوچک فکر کن و مثال نشان بده</h2>
+  <p>به‌جای «کل قابلیت bookmark را یک‌جا بساز»، آن را به <b>گام‌های کوچک و قابل‌کنترل</b> بشکنید تا <span class="key">کنترل معماری (Architectural Control)</span> در دست شما بماند.</p>
+
+  <table>
+    <tr><th>گام</th><th>درخواست از AI</th></tr>
+    <tr><td>۱</td><td>فقط <b>مایگریشن</b> جدول <code>bookmarks</code> را بساز</td></tr>
+    <tr><td>۲</td><td>حالا <b>مدل</b> <code>Bookmark</code> و رابطه‌هایش را بساز</td></tr>
+    <tr><td>۳</td><td>حالا یک <b>Factory</b> برای تست بساز</td></tr>
+  </table>
+
+  <h3>چرا کوچک بهتر است؟</h3>
+  <div class="figure">
+    <div class="split">
+      <div class="col bad-col">
+        <h4 style="color:var(--accent)">🎲 درخواست بزرگ (یک‌جا)</h4>
+        <div class="node red" style="min-width:80%;margin-bottom:12px">همه چیز با هم</div>
+        <ul style="text-align:right;margin:0">
+          <li>✗ کنترل معماری سخت</li>
+          <li>✗ بازبینی دشوار</li>
+          <li>✗ خطاهای پنهان</li>
+        </ul>
+      </div>
+      <div class="col good-col">
+        <h4 style="color:var(--green)">🧩 درخواست‌های کوچک (مرحله‌ای)</h4>
+        <div class="flow" style="margin-bottom:12px;flex-wrap:nowrap">
+          <div class="node green" style="min-width:80px">گام ۱</div><span class="arrow">←</span>
+          <div class="node green" style="min-width:80px">گام ۲</div><span class="arrow">←</span>
+          <div class="node green" style="min-width:80px">گام ۳</div>
+        </div>
+        <ul style="text-align:right;margin:0">
+          <li>✓ کنترل کامل در هر مرحله</li>
+          <li>✓ بازبینی و تأیید هر گام</li>
+          <li>✓ خطا زود پیدا می‌شود</li>
+        </ul>
+      </div>
+    </div>
+    <span class="cap">شکل ۳: شکستن یک قابلیت بزرگ به گام‌های کوچکِ قابل‌بازبینی</span>
+  </div>
+  <div class="note">
+    <b>🤔 فرق «صریح باش» و «کوچک فکر کن» چیست؟</b><br>
+    صریح باش یعنی <b>چیزی</b> که می‌خواهی را دقیق بگویی؛ کوچک فکر کن یعنی <b>چقدر</b> از آن را یکجا بخواهی. برای بهترین نتیجه، هر دو را ترکیب کن: درخواست‌های <b>کوچک و صریح</b>.
+  </div>
+  <div class="card">
+    <b>🎯 مثال با Bookmark — مقایسه سه حالت:</b>
+    <div class="bad">❌ <b>مبهم و بزرگ:</b> «یک قابلیت bookmark برای پست‌ها بساز.»</div>
+    <div class="bad">❌ <b>صریح ولی بزرگ:</b> «جدول bookmarks با user_id و post_id بساز، مدل + رابطه many-to-many + دکمه Ajax بذار.»</div>
+    <div class="good">✅ <b>صریح + کوچک (بهترین):</b> «فقط مایگریشن جدول bookmarks با ستون‌های user_id و post_id و timestamps بساز.»</div>
+  </div>
+  <div class="quote">
+    یعنی اول فقط مایگریشن رو از AI می‌خواهی. اگر درست بود، بعد بهش می‌گویی مدل و رابطه‌ها را بساز. اگر باز هم درست بود، مرحله بعد فکتوری. هر مرحله فقط یک چیز کوچک، و بعد از تأییدت می‌روی سراغ مرحله‌ی بعد.
+  </div>
+
+  <!-- مفهوم ۳ -->
+  <h2><span class="num">۳</span>با تست راستی‌آزمایی کن</h2>
+  <p>به AI یک <b>راه برای اثباتِ درستیِ کارش</b> بدهید. بهترین راه؟ <b>تست‌ها</b>.</p>
+  <div class="quote">ابتدا تستی بنویسید که <b>API دلخواه شما</b> را توصیف می‌کند، سپس از AI بخواهید کد را آن‌قدر بنویسد تا تست‌ها سبز (Pass) شوند.</div>
+  <p>این رویکرد <span class="key">تست‌محور (Test-Driven)</span> است. تست نقش یک <b>قرارداد (Contract)</b> را بازی می‌کند که AI موظف به برآورده‌کردن آن است.</p>
+
+  <h3>💡 ایده‌ی اصلی</h3>
+  <p>به جای اینکه مستقیم بگوییم «این ویژگی را بساز»، اول <b>معیار موفقیت</b> را با یک تست تعریف می‌کنیم، بعد از AI می‌خواهیم کدی بنویسد که این تست را پاس کند.</p>
+
+  <h3>🔄 گردش کار (Workflow)</h3>
+  <ol class="steps">
+    <li><b>تعریف معیار موفقیت (نوشتن تست):</b> خودم یا از AI می‌خواهم تستی بنویسد که شرط‌های موفقیت یک ویژگی را بررسی کند.
+      <div class="good" style="margin-top:10px">مثال: «یک کاربر داریم، یک پست داریم، کاربر پست را بوکمارک می‌کند → چک کن که آیا این بوکمارک تو دیتابیس ذخیره شده و تعداد بوکمارک‌های کاربر شده ۱.»</div>
+      <p style="margin-bottom:0"><b>نکته‌ی مهم:</b> این تست را <b>قبل از وجود داشتن</b> ویژگی می‌نویسیم. وقتی اجرایش کنیم، طبیعتاً fail (قرمز) می‌شود — چون چیزی هنوز ساخته نشده.</p>
+    </li>
+    <li><b>بررسی تست:</b> قبل از قدم بعدی، تست را می‌خوانم/بررسی می‌کنم (یا از AI می‌خواهم به زبان ساده توضیحش بدهد) تا مطمئن شوم همان چیزی است که واقعاً می‌خواهم.</li>
+    <li><b>ساخت ویژگی:</b> به AI می‌گویم:
+      <div class="quote" style="margin-bottom:0">«این تست را ببین. کاری کن این تست پاس (سبز) بشود. ولی یک راه‌حل واقعی و عمومی بساز، نه کد قلابی فقط برای پاس‌کردن همین تست (hardcode/تقلب ممنوع).»</div>
+    </li>
+    <li><b>اجرای نهایی:</b> تست را اجرا می‌کنم. اگر سبز شد، یعنی ویژگی طبق انتظار کار می‌کند ✅</li>
+  </ol>
+
+  <h3>چرخه‌ی کار (فلوچارت)</h3>
+  <div class="figure">
+    <div class="flow vert" style="gap:8px">
+      <div class="node amber">۱. تست را بنویس<small>API دلخواه را توصیف کن</small></div>
+      <span class="arrow down">←</span>
+      <div class="node">۲. از AI بخواه کد را بنویسد</div>
+      <span class="arrow down">←</span>
+      <div class="node">۳. تست‌ها را اجرا کن</div>
+      <span class="arrow down">←</span>
+      <div class="diamond"><span>سبز شد؟</span></div>
+      <div class="branch-labels" style="max-width:420px">
+        <span>⬅ بله</span>
+        <span>نه ➡</span>
+      </div>
+      <div class="flow" style="gap:40px">
+        <div class="node green">✓ کار تمام و معتبر</div>
+        <div class="node red">به AI بگو اصلاح کند<small>↩ برگرد به گام ۳</small></div>
+      </div>
+    </div>
+    <span class="cap">شکل ۴: حلقه‌ی تست‌محور — تا زمانی که تست‌ها سبز نشوند، چرخه تکرار می‌شود</span>
+  </div>
+
+  <div class="bad">⚠️ <b>جلوگیری از تقلب AI:</b> بدون تست (یا حتی با تست)، AI ممکن است به‌جای حل واقعی مسئله یک راه‌حل <b>hard-code شده</b> (مقدار ثابت و تقلبی) بدهد که فقط در ظاهر کار می‌کند. همیشه تأکید کنید که راه‌حل باید <b>عمومی و واقعی</b> باشد.</div>
+
+  <!-- کارگاه عملی -->
+  <h2>🛠️ کارگاه عملی: پیاده‌سازی Bookmark گام‌به‌گام</h2>
+  <p>در این کارگاه، ابتدا با طوفان فکری پرامپت‌های دقیق می‌سازیم، سپس سه اصل درس را گام‌به‌گام اجرا می‌کنیم:</p>
+  <div class="card" style="margin-bottom:18px">
+    <b>🎯 قدم آماده‌سازی — طوفان فکری (Brainstorming):</b> قبل از نوشتن حتی یک خط کد، از AI کمک بگیرید تا <b>پرامپت‌های دقیق و آماده</b> برای خودتان تهیه کنید — یعنی از AI برای «بهتر پرسیدن» هم استفاده کنید.
+  </div>
+  <ol class="steps">
+    <li><b>صریح و شفاف باش (Be Explicit):</b> حالا با پرامپت‌های دقیق، خواسته‌ات را با جزئیات کامل و بدون ابهام به AI بگو — مثلاً ستون‌های جدول، نوع رابطه‌ها و ساختار دلخواه را مشخص کن.</li>
+    <li><b>کوچک فکر کن — توسعه‌ی مرحله‌ای (Incremental):</b> ساختار را تکه‌تکه بسازید — ابتدا <b>Migration</b>، سپس <b>Model</b> و رابطه‌ها، سپس <b>Factory</b>.</li>
+    <li><b>با تست بسنج — رویکرد تست‌محور (Test-Driven):</b> تستی بنویسید که API دلخواه را توصیف می‌کند، بعد به AI بگویید کد را تا سبز شدن تست‌ها تکمیل کند.</li>
+  </ol>
+
+  <div class="figure">
+    <div class="flow">
+      <div class="node amber">Brainstorm<small>AI کمک به پرامپت</small></div>
+      <span class="arrow">←</span>
+      <div class="node red">Be Explicit<small>درخواست صریح</small></div>
+      <span class="arrow">←</span>
+      <div class="node">Migration<small>گام کوچک</small></div>
+      <span class="arrow">←</span>
+      <div class="node">Model<small>رابطه‌ها</small></div>
+      <span class="arrow">←</span>
+      <div class="node">Factory<small>داده‌ی آزمایشی</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber">Test<small>قرارداد</small></div>
+      <span class="arrow">←</span>
+      <div class="node green">Implement<small>تا Pass شدن</small></div>
+    </div>
+    <span class="cap">شکل ۵: خط لوله‌ی کامل ساخت قابلیت Bookmark (جریان از راست به چپ)</span>
+  </div>
+
+  <!-- مفهوم پایانی -->
+  <h2>⚖️ «توسعه‌ی هدایت‌شده» در برابر «Vibe Coding»</h2>
+  <p>این مهم‌ترین پیام درس است. دو سبک کار با AI وجود دارد:</p>
+  <p><b>توسعه‌ی هدایت‌شده (Developer-Driven AI)</b> یعنی شما راننده هستید و AI دستیار شماست. در مقابل، <b>Vibe Coding</b> جایی است که AI تصمیم‌گیرنده‌ی اصلی است و شما فقط تماشا می‌کنید. جدول زیر تفاوت‌های کلیدی را نشان می‌دهد:</p>
+  <table>
+    <tr><th>ویژگی</th><th>🎲 Vibe Coding</th><th>🧭 Developer-Driven AI</th></tr>
+    <tr><td>نقش توسعه‌دهنده</td><td>منفعل — فقط تأیید می‌کند</td><td>فعال — تصمیم‌گیرنده‌ی اصلی</td></tr>
+    <tr><td>کنترل معماری</td><td>دست AI</td><td>دست توسعه‌دهنده</td></tr>
+    <tr><td>اندازه‌ی درخواست‌ها</td><td>بزرگ و مبهم</td><td>کوچک و صریح</td></tr>
+    <tr><td>راستی‌آزمایی</td><td>چشمی و شانسی</td><td>با تست و قرارداد</td></tr>
+    <tr><td>نتیجه‌ی بلندمدت</td><td>شکننده و غیرقابل‌اعتماد</td><td>پایدار و قابل‌اعتماد</td></tr>
+  </table>
+
+  <div class="figure">
+    <div class="split">
+      <div class="col bad-col">
+        <h4 style="color:var(--accent)">🎲 Vibe Coding</h4>
+        <div class="flow vert" style="gap:6px">
+          <div class="node">👁 توسعه‌دهنده<small>فقط تأیید می‌کند</small></div>
+          <span class="arrow down">←</span>
+          <div class="node red" style="min-width:60%">🤖 AI<small>راننده‌ی اصلی</small></div>
+        </div>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:0">«هرچی AI گفت»</p>
+      </div>
+      <div class="col good-col">
+        <h4 style="color:var(--green)">🧭 Developer-Driven AI</h4>
+        <div class="flow vert" style="gap:6px">
+          <div class="node green" style="min-width:60%">🧠 توسعه‌دهنده<small>تصمیم‌گیرنده</small></div>
+          <span class="arrow down">←</span>
+          <div class="node">🤖 AI<small>دستیار پیاده‌سازی</small></div>
+        </div>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:0">صریح + کوچک + تست</p>
+      </div>
+    </div>
+    <span class="cap">شکل ۶: در Vibe Coding، AI رانندگی می‌کند؛ در Developer-Driven، توسعه‌دهنده رانندگی می‌کند و AI دستیار است</span>
+  </div>
+  <div class="quote">جمله‌ی کلیدی: توسعه‌دهنده باید <b>تصمیم‌گیرنده</b> باشد و AI صرفاً <b>دستیار پیاده‌سازی</b>.</div>
+
+  <div class="card">
+    <h3 style="margin-top:0">🧠 فلسفه: Developer-driven AI</h3>
+    <ul style="margin:0">
+      <li>AI برنامه‌نویس اصلی نیست.</li>
+      <li>من هستم که تعریف می‌کنم «درست» چیست.</li>
+      <li>AI فقط اجراکننده‌ی این تعریف است.</li>
+    </ul>
+  </div>
+
+  <!-- جمع‌بندی -->
+  <h2>✅ جمع‌بندی</h2>
+
+  <div class="card">
+    <ol>
+      <li><b>صریح باش (Be Explicit)</b> — جزئیات کامل بده؛ ابهام دشمنِ کیفیت است.</li>
+      <li><b>کوچک فکر کن (Think Small)</b> — قابلیت‌ها را به گام‌های قابل‌کنترل بشکن و کنترل معماری را حفظ کن.</li>
+      <li><b>با تست بسنج (Verify with Tests)</b> — تست را به‌عنوان قرارداد بنویس تا AI مجبور به ارائه‌ی راه‌حل واقعی شود.</li>
+    </ol>
+    <div class="quote">🧭 شما راننده‌اید، نه AI. این تفاوتِ «Developer-Driven AI» با «Vibe Coding» است.</div>
+  </div>
+
+  <div class="figure">
+    <div class="flow vert" style="gap:10px;align-items:center">
+
+      <div class="node red" style="min-width:180px">🧠 Brainstorm<small>از AI کمک بگیر پرامپت دقیق بساز</small></div>
+      <span class="arrow down">←</span>
+
+      <div class="node" style="min-width:180px;border-color:var(--amber)">📝 پرامپت صریح<small>«جدول bookmarks با user_id, post_id, timestamps»</small></div>
+      <span class="arrow down">←</span>
+
+      <div class="node green" style="min-width:180px">🧩 بشکن به ۳ تکه<small>Migration • Model • Factory</small></div>
+      <span class="arrow down">←</span>
+
+      <div class="card" style="margin:4px 0;padding:14px;background:var(--card2);width:100%">
+        <div style="text-align:center;margin-bottom:10px;color:var(--accent2);font-weight:700;font-size:15px">🔄 برای هر تکه تکرار کن:</div>
+        <div class="flow" style="gap:6px;flex-wrap:nowrap">
+          <div class="node" style="min-width:80px;font-size:12px;padding:8px 10px;border-color:var(--green)">✍️ تست بنویس<small>قرارداد</small></div>
+          <span class="arrow" style="font-size:18px">←</span>
+          <div class="node" style="min-width:80px;font-size:12px;padding:8px 10px">🤖 AI کد بزند</div>
+          <span class="arrow" style="font-size:18px">←</span>
+          <div class="node" style="min-width:80px;font-size:12px;padding:8px 10px;border-color:var(--green)">🧪 تست رو اجرا کن</div>
+          <span class="arrow" style="font-size:18px">←</span>
+          <div class="node green" style="min-width:50px;font-size:12px;padding:8px 6px">✅ سبز</div>
+        </div>
+      </div>
+
+      <span class="arrow down">←</span>
+
+      <div class="node amber" style="min-width:160px">🚀 Bookmark ساخته شد!</div>
+
+    </div>
+    <span class="cap">شکل ۷: مسیر کامل ساخت Bookmark — از Brainstorming تا پیاده‌سازی نهایی (جریان از راست به چپ خوانده می‌شود)</span>
+  </div>
+
+  <div class="good">
+    🔥 <b>این سه اصل جایگزین هم نیستند — مکمل هم‌اند:</b><br>
+    ۱. اول <b>صریح</b> بگو دقیقاً چه می‌خوای (مثلاً جدول bookmarks با user_id و post_id)<br>
+    ۲. بعد <b>تکه‌تکه</b> بخواش (اول مایگریشن، بعد مدل، بعد فکتوری)<br>
+    ۳. برای هر تکه، اول <b>تست</b> بنویس (قرارداد رو مشخص کن)، بعد از AI بخواه کد بزنه تا تست پاس بشه
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">🎯 خلاصه‌ی نهایی</h3>
+    <p>موفقیت در کار با هوش مصنوعی به سه عامل بستگی دارد: <b>شفافیت در خواسته</b>، <b>تجزیه به گام‌های کوچک</b>، و <b>تست‌محوری</b>. این سه اصل وقتی در کنار هم قرار می‌گیرند، یک چرخه‌ی قابل‌اعتماد و تکراری می‌سازند که به شما کنترل کامل روی معماری و کیفیت خروجی را می‌دهد.</p>
+    <p style="margin-bottom:0">همیشه به خاطر داشته باشید: <span class="key">شما راننده‌اید، AI دستیار شماست.</span> هرچه دقیق‌تر و ساختاریافته‌تر عمل کنید، نتیجه‌ای پایدارتر و قابل‌پیش‌بینی‌تری خواهید گرفت.</p>
+  </div>
+
+</div>
+</body>
+</html>

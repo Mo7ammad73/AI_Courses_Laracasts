@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>راهنمای کامل: مشکل را از ریشه بزن (Nip it in the Bud) — تربیتِ Claude Code با Guidelines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1420; --card:#171d2b; --card2:#1d2535; --ink:#e8edf5; --muted:#9aa7bd;
+    --accent:#ff5c7a; --accent2:#4f9cff; --green:#34d399; --green-bg:#10291f;
+    --amber:#ffd479; --amber-bg:#2e2713; --red:#ff6b6b; --red-bg:#2c1a1e;
+    --line:#2a3346; --code-bg:#0b0f18;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Vazirmatn,Tahoma,sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:32px 22px 80px}
+  code,.en{font-family:"Fira Code",Consolas,Menlo,monospace; direction:ltr; unicode-bidi:isolate}
+  code{background:var(--code-bg); padding:2px 7px; border-radius:6px; color:var(--amber); font-size:.85em}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#1a2230,#241b3a);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+  }
+  .hero h1{margin:0 0 10px; font-size:1.95em; line-height:1.5}
+  .hero p{margin:0; color:var(--muted)}
+
+  h2{
+    font-size:1.5em; margin:46px 0 18px; padding-bottom:10px;
+    border-bottom:2px solid var(--line); display:flex; align-items:center; gap:14px;
+  }
+  .num{
+    flex:none; width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-size:.7em; font-weight:700;
+  }
+  h3{font-size:1.15em; margin:26px 0 10px; color:var(--accent2)}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px 24px; margin:18px 0;
+  }
+  .card.intro{border-right:4px solid var(--accent)}
+  .card.key{border-right:4px solid var(--amber); background:var(--card2)}
+  .card.explain{border-right:4px solid var(--green); background:var(--card2)}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  ul,ol{padding-right:22px; margin:10px 0}
+  li{margin:8px 0}
+  .quote{
+    border-right:4px solid var(--accent2); background:rgba(79,156,255,.08);
+    padding:12px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-style:italic; color:#cfe0ff;
+  }
+
+  /* FIGURES / DIAGRAMS */
+  .figure{
+    background:var(--code-bg); border:1px dashed var(--line); border-radius:14px;
+    padding:24px 18px 16px; margin:22px 0;
+  }
+  .cap{text-align:center; color:var(--muted); font-size:.85em; margin-top:14px}
+  .cap b{color:var(--amber)}
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .node{
+    background:var(--card2); border:1px solid var(--line); border-radius:12px;
+    padding:12px 16px; text-align:center; min-width:120px;
+  }
+  .node b{display:block; font-size:.95em}
+  .node small{display:block; color:var(--muted); direction:ltr; font-size:.78em; margin-top:3px}
+  .node.red{background:var(--red-bg); border-color:var(--red)}
+  .node.red b{color:var(--red)}
+  .node.green{background:var(--green-bg); border-color:var(--green)}
+  .node.green b{color:var(--green)}
+  .node.amber{background:var(--amber-bg); border-color:var(--amber)}
+  .node.amber b{color:var(--amber)}
+  .node.accent{background:rgba(79,156,255,.1); border-color:var(--accent2)}
+  .node.accent b{color:var(--accent2)}
+  .arrow{color:var(--accent2); font-size:1.6em; line-height:1}
+  .arrow.down{transform:rotate(90deg)}
+  .diamond{
+    background:var(--amber-bg); border:1px solid var(--amber); color:var(--amber);
+    padding:16px 22px; border-radius:12px; text-align:center; font-weight:700; max-width:360px;
+  }
+  .diamond small{display:block; color:var(--muted); font-weight:400; direction:ltr; font-size:.78em}
+
+  /* SPLIT COMPARE */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0}
+  .col{border-radius:12px; padding:16px 18px}
+  .col.bad{background:var(--red-bg); border:1px solid var(--red)}
+  .col.good{background:var(--green-bg); border:1px solid var(--green)}
+  .col h4{margin:0 0 8px; font-size:1em}
+  .col.bad h4{color:var(--red)}
+  .col.good h4{color:var(--green)}
+  .col ul{padding-right:18px}
+
+  /* TABLE */
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:.92em; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:11px 14px; text-align:right}
+  th{background:var(--card2); color:var(--accent2)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+  /* STEPS */
+  .steps{counter-reset:s; list-style:none; padding:0}
+  .steps li{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; padding:14px 60px 14px 18px; margin:12px 0;
+  }
+  .steps li::before{
+    counter-increment:s; content:counter(s);
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-weight:700;
+  }
+  .steps li b{color:var(--accent2)}
+
+  /* CODE */
+  .code-box{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:14px 0; direction:ltr; text-align:left; overflow-x:auto;
+    font-family:"Fira Code",Consolas,monospace; font-size:.85em; color:#cdd9e5; line-height:1.9;
+  }
+  .code-box .c{color:#6b7d8f}
+  .code-box .k{color:#7c9eff}
+  .code-box .s{color:#34d399}
+  .code-box .r{color:#ff6b6b}
+  .code-box .g{color:#34d399}
+  pre{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:14px 0; direction:ltr; text-align:left; overflow-x:auto;
+  }
+  pre code{background:none; padding:0; color:#cdd9e5; display:block;
+    font-size:.85em; line-height:1.8; white-space:pre}
+  .prompt-box{
+    background:var(--code-bg); border:1px solid var(--accent2); border-radius:12px;
+    padding:16px 18px; margin:14px 0; direction:ltr; text-align:left;
+    font-family:"Fira Code",Consolas,monospace; font-size:.85em; color:#bfe3ff; line-height:1.9;
+  }
+  .prompt-box .label{
+    direction:rtl; text-align:right; color:var(--amber); font-family:Vazirmatn,Tahoma;
+    font-size:1.05em; margin-bottom:8px; display:block;
+  }
+  .note{
+    background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
+    padding:14px 18px; margin:26px 0; font-size:.9em;
+  }
+  .note b{color:var(--amber)}
+  .pill{display:inline-block; background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:3px 10px; margin:3px; font-size:.85em}
+  hr{border:none; border-top:1px solid var(--line); margin:40px 0}
+  @media(max-width:640px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>مشکل را از همان اول، از ریشه بزن<br>
+      <span style="font-size:.55em;color:var(--muted)" class="en">Nip it in the Bud</span></h1>
+    <p>هر وقت <b>Claude Code</b> یک قراردادِ تیم را نقض کرد، همان لحظه توقف کن و فایلِ راهنماها (Guidelines) را به‌روز کن — تا آن اشتباه دیگر هیچ‌وقت تکرار نشود.</p>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card intro">
+    <h3 style="margin-top:0">این راهنما درباره‌ی چیست؟</h3>
+    <p>
+      عبارتِ «<span class="en">nip it in the bud</span>» یعنی «مشکل را در نطفه خفه کن».
+      این درس یاد می‌دهد که هر وقت Claude Code کدی تولید کرد که با <b>قراردادهای تیمِ تو</b>
+      (<span class="en">conventions</span>) جور نبود، <b>همان لحظه</b> توقف کنی و فایلِ راهنماها
+      (<span class="en">guidelines</span>) را به‌روز کنی — به‌جای این‌که هر بار همان اشتباه را دستی تصحیح کنی.
+    </p>
+    <div class="quote">«اگر در هر لحظه AI کدی تولید کرد که با یک قرارداد جور نیست، بایست، ۳۰ ثانیه وقت بگذار و فایلِ راهنماهایت را به‌روز کن.»</div>
+  </div>
+
+  <!-- CORE IDEA -->
+  <h2><span class="num">۱</span> ایده‌ی مرکزی: یک‌بار درست کن، نه هزار بار</h2>
+  <p>
+    دو راه برای برخورد با اشتباهِ تکراریِ Claude Code وجود دارد. درس می‌گوید راهِ دوم را انتخاب کن:
+  </p>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ تصحیحِ تکراری (واکنشی)</h4>
+      <ul>
+        <li>هر بار همان اشتباه را دستی درست می‌کنی</li>
+        <li>اتلافِ وقت در هر درخواست</li>
+        <li>اشتباه هیچ‌وقت ریشه‌کن نمی‌شود</li>
+        <li>هم‌تیمی‌ها هم با همان مشکل روبه‌رو می‌شوند</li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h4>✅ به‌روزرسانیِ راهنما (پیشگیرانه)</h4>
+      <ul>
+        <li>۳۰ ثانیه وقت می‌گذاری و راهنما را اصلاح می‌کنی</li>
+        <li>Claude Code دیگر آن اشتباه را تکرار نمی‌کند</li>
+        <li>مشکل از ریشه حل می‌شود</li>
+        <li>کلِ تیم سود می‌برد (با <span class="en">commit</span> کردن)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node red"><b>Claude Code یک قرارداد را نقض می‌کند</b><small>convention violation</small></div>
+      <span class="arrow down">←</span>
+      <div class="diamond">⛔ همین‌جا توقف کن (۳۰ ثانیه)<small>don't just fix the output</small></div>
+      <span class="arrow down">←</span>
+      <div class="node accent"><b>فایلِ راهنما را به‌روز کن</b><small>update guidelines</small></div>
+      <span class="arrow down">←</span>
+      <div class="node green"><b>اشتباه برای همیشه رفع شد ✅</b><small>fixed at the root</small></div>
+    </div>
+    <div class="cap">به‌جای درمانِ علامت، <b>علت</b> را اصلاح کن: راهنما را بنویس</div>
+  </div>
+
+  <!-- PAPER CUT -->
+  <h2><span class="num">۲</span> مفهومِ <span class="en">Paper Cut</span> چیست؟</h2>
+  <p>
+    <b><span class="en">Paper Cut</span></b> (بُریدگیِ کاغذ) یعنی یک اشتباهِ کوچک و تکرارشونده‌ی AI که
+    اگر نادیده‌اش بگیری، آرام‌آرام کیفیتِ پروژه را خراب می‌کند — مثلِ یک زخمِ کوچک که به‌تنهایی مهم نیست،
+    اما اگر هر روز تکرار شود آزاردهنده می‌شود. قاعده ساده است: هر <span class="en">Paper Cut</span> باید
+    تبدیل به یک قانون در Guidelines شود.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node red"><b>مشاهده‌ی خطا</b><small>view error</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>اصلاحِ فوری</b><small>immediate correction</small></div>
+      <span class="arrow">←</span>
+      <div class="node accent"><b>ثبت در Guidelines</b><small>record in guidelines</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>جلوگیری از تکرار ✅</b><small>prevent recurrence</small></div>
+    </div>
+    <div class="cap">هر آزردگیِ کوچک یک فرصت است برای پروراندنِ فایلِ راهنما</div>
+  </div>
+
+  <!-- REAL EXAMPLE -->
+  <h2><span class="num">۳</span> مثالِ واقعی: قراردادِ Eloquent (ناسازگاریِ استاندارد)</h2>
+  <p>
+    در درس، داخلِ پروژه‌ی <span class="en">Laravel Workshop</span> (از <span class="en">Laracasts</span>)
+    فایلِ <code>README</code> باز می‌شود و از فهرستِ پیشنهادها اولین مورد انتخاب می‌شود:
+    <b>پیاده‌سازیِ قابلیتِ Bookmark (نشان‌گذاری)</b>. وقتی از Claude Code می‌خواهیم آن را بسازد،
+    مدلِ <span class="en">Bookmark</span> را با <code>$fillable</code> تولید می‌کند.
+  </p>
+  <p>
+    اما اگر به <code>App\Providers\AppServiceProvider</code> نگاه کنیم، می‌بینیم تیم در سراسرِ برنامه از
+    <code>Model::unguard()</code> استفاده می‌کند؛ یعنی اصلاً نباید <code>$fillable</code> یا
+    <code>$guarded</code> نوشته شود. کدِ AI <b>درست</b> بود، اما با استانداردِ این پروژه <b>ناسازگار</b> —
+    به این می‌گویند <b>تشخیصِ ناسازگاریِ قرارداد</b> (<span class="en">Spot Convention Mismatch</span>).
+  </p>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ چیزی که Claude Code تولید می‌کند</h4>
+      <div class="code-box">
+<span class="k">class</span> Bookmark <span class="k">extends</span> Model {<br>
+&nbsp;&nbsp;<span class="r">protected $fillable = [</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="r">'user_id', 'post_id',</span><br>
+&nbsp;&nbsp;<span class="r">];</span> <span class="c">// مغایر با قرارداد تیم</span><br>
+}
+      </div>
+    </div>
+    <div class="col good">
+      <h4>✅ چیزی که تیم می‌خواهد</h4>
+      <div class="code-box">
+<span class="k">class</span> Bookmark <span class="k">extends</span> Model {<br>
+&nbsp;&nbsp;<span class="c">// بدون fillable/guarded</span><br>
+&nbsp;&nbsp;<span class="c">// چون unguard سراسری است</span><br>
+&nbsp;&nbsp;<span class="g">//</span><br>
+}
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ راه‌حلِ کوتاه‌مدت</h4>
+      <p style="margin:6px 0">فقط کدِ اشتباه را حذف کنی. کافی نیست — چون دفعه‌ی بعد Claude Code دوباره همان اشتباه را تکرار می‌کند.</p>
+    </div>
+    <div class="col good">
+      <h4>✅ راه‌حلِ بلندمدت</h4>
+      <p style="margin:6px 0">یک قانون به فایلِ راهنما اضافه کنی تا Claude Code همیشه آن را رعایت کند و دیگر هیچ‌وقت <code>$fillable</code> تولید نکند.</p>
+    </div>
+  </div>
+
+  <div class="card key">
+    <b>قانونی که باید به فایلِ راهنما اضافه شود:</b>
+    <div class="code-box">
+<span class="c">## Laravel Conventions</span><br><br>
+- Never use <span class="r">$fillable</span> or <span class="r">$guarded</span> fields.<br>
+&nbsp;&nbsp;We use <span class="s">Model::unguard()</span> globally.
+    </div>
+  </div>
+
+  <!-- PLAN MODE -->
+  <h2><span class="num">۴</span> روشِ درستِ کار: اول «حالتِ نقشه» (Plan Mode)</h2>
+  <p>
+    قبل از این‌که Claude Code شروع به نوشتنِ کد کند، از او بخواه فقط <b>نقشه (Plan)</b> بدهد.
+    در <span class="en">plan mode</span> دستیار اول <b>رویکردش</b> را شرح می‌دهد، بدونِ این‌که واقعاً
+    فایل‌ها را تغییر بدهد — پس می‌توانی نقضِ قرارداد را <b>قبل از</b> نوشتنِ هر کدی شکار کنی.
+    این دقیقاً هم‌راستا با فلسفه‌ی «از ریشه بزن» است.
+  </p>
+  <div class="prompt-box">
+    <span class="label">پرامپتِ نمونه (حالتِ نقشه):</span>
+    I want to work on a new bookmarking feature.
+    Review this plan. Give me examples of the Eloquent model.
+    Don't write any code yet.
+  </div>
+  <div class="split">
+    <div class="col good">
+      <h4>✅ چرا Plan Mode مهم است؟</h4>
+      <ul>
+        <li>قبل از اجرا، طراحی را بررسی می‌کنی</li>
+        <li>اشتباهاتِ معماری زود مشخص می‌شوند</li>
+        <li>وقتِ کمتری هدر می‌رود</li>
+      </ul>
+    </div>
+    <div class="col bad" style="background:var(--card2);border-color:var(--line)">
+      <h4 style="color:var(--accent2)">🔁 پرامپتِ اجرای دوباره</h4>
+      <p style="margin:6px 0">بعد از به‌روزرسانیِ راهنما، از Claude Code بخواه با مرورِ آن دوباره تلاش کند:</p>
+      <div class="code-box" style="margin-bottom:0">
+Try one more time while<br>
+reviewing the guidelines.
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- WHERE TO PUT RULES -->
+  <h2><span class="num">۵</span> راهنماها را کجا بنویسیم؟ (مهم برای کاربرانِ Boost)</h2>
+  <p>
+    اگر از <span class="en">Laravel Boost</span> استفاده می‌کنی، فایلِ <code>CLAUDE.md</code> را
+    <b>خودِ Boost به‌صورتِ خودکار مدیریت می‌کند</b> و ممکن است با هر بار اجرا، تغییراتت را
+    <span class="en">overwrite</span> کند. پس قوانینِ اختصاصیِ خودت را در یک فایلِ جداگانه بنویس:
+  </p>
+  <pre><code>ai/
+  guidelines/
+    laravel.md      ← قوانینِ خاصِ پروژه اینجا</code></pre>
+  <p>
+    Boost موقعِ اجرا محتوای این فایل را به <code>CLAUDE.md</code> اضافه (<span class="en">append</span>)
+    می‌کند — پس قوانینِ تو هیچ‌وقت از بین نمی‌روند. Claude Code هم این راهنماها را قبل از هر کاری می‌خواند.
+  </p>
+
+  <div class="split">
+    <div class="col bad" style="background:var(--card2);border-color:var(--line)">
+      <h4 style="color:var(--accent2)">بدونِ Laravel Boost</h4>
+      <div class="code-box" style="margin-bottom:0">
+<span class="c"># مستقیم همین‌جا می‌نویسی</span><br>
+CLAUDE.md   <span class="c">← قوانینِ خودت</span>
+      </div>
+    </div>
+    <div class="col good">
+      <h4>با Laravel Boost</h4>
+      <div class="code-box" style="margin-bottom:0">
+CLAUDE.md            <span class="c">← دست نزن، Boost کنترلش می‌کند</span><br>
+ai/<br>
+&nbsp;&nbsp;guidelines/<br>
+&nbsp;&nbsp;&nbsp;&nbsp;laravel.md   <span class="c">← قوانینِ خاصِ خودت اینجا</span>
+      </div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>روش</th><th>محلِ فایل</th><th>مناسبِ چه‌کسی</th></tr>
+    <tr><td>مستقیم</td><td><code>CLAUDE.md</code></td><td>بدونِ Laravel Boost</td></tr>
+    <tr><td>سازگار با Boost</td><td><code>ai/guidelines/laravel.md</code></td><td>کاربرانِ Boost — موقعِ اجرا append می‌شود</td></tr>
+  </table>
+
+  <!-- PERMANENT MEMORY -->
+  <h2><span class="num">۶</span> فایلِ <code>laravel.md</code> = «حافظه‌ی دائمیِ» Claude Code</h2>
+  <p>
+    این فایل مثلِ یک دفترچه‌یادداشتِ هوشمند عمل می‌کند: هر بار Claude Code یک
+    <span class="en">Paper Cut</span> زد، همان لحظه یک خطِ جدید اضافه می‌کنی؛ دفعه‌ی بعد دیگر آن
+    اشتباه را تکرار نمی‌کند. مثلاً فرض کن دو بار اشتباه کرد:
+  </p>
+  <pre><code>## Laravel Conventions
+
+- Never use $fillable or $guarded fields. We use Model::unguard() globally.
+- Never write raw SQL, use Eloquent.</code></pre>
+  <div class="card explain">
+    <b>این دو خط از کجا آمدند؟</b>
+    <ul>
+      <li>Claude Code از <code>$fillable</code> استفاده کرد ← نوشتی: <span class="en">Never use $fillable</span></li>
+      <li>
+        یک کوئریِ خامِ SQL نوشت ← نوشتی: <span class="en">Never write raw SQL</span><br>
+        <span class="muted" style="font-size:.88em">
+          مثلاً Claude Code نوشت: <code dir="ltr">DB::select('SELECT * FROM posts WHERE user_id = ?', [$id])</code><br>
+          اما تیم فقط از Eloquent استفاده می‌کند، پس قانون می‌نویسی که هرگز raw SQL ننویس.
+        </span>
+      </li>
+
+    </ul>
+  </div>
+  <p>
+    بعد از چند هفته، <code>laravel.md</code> پر از قوانینِ مخصوصِ پروژه‌ات می‌شود و Claude Code دیگر
+    هیچ‌کدام از آن اشتباه‌ها را تکرار نمی‌کند — انگار «تجربه‌ی» پروژه‌ات را یاد گرفته است.
+  </p>
+
+  <hr>
+
+  <!-- WORKFLOW -->
+  <h2><span class="num">۷</span> جریانِ کارِ عملی (گام‌به‌گام)</h2>
+  <ol class="steps">
+    <li><b>پروژه را باز کن</b> و یک فیچر از <code>README</code> انتخاب کن (مثلِ قابلیتِ bookmark).</li>
+    <li><b>Claude Code را در «حالتِ نقشه» (plan mode) اجرا کن</b> — اول فقط رویکرد را پیشنهاد بدهد، بدونِ پیاده‌سازی.</li>
+    <li><b>کدِ پیشنهادی را بررسی کن</b> و دنبالِ نقضِ قرارداد بگرد (اینجا: استفاده از <code>$fillable</code>).</li>
+    <li><b>توقف کن.</b> به‌جای تصحیحِ دستی، فایلِ راهنما را باز کن (<code>CLAUDE.md</code> یا <code>ai/guidelines/laravel.md</code>).</li>
+    <li><b>قانونِ صریح اضافه کن</b> (مثلِ «هیچ‌وقت fillable/guarded استفاده نکن»).</li>
+    <li><b>درخواست را دوباره اجرا کن</b> و تأیید کن که Claude Code حالا قرارداد را رعایت می‌کند.</li>
+    <li><b>برای کاربرانِ Boost:</b> در صورتِ نیاز <code>php artisan boost:update</code> را بزن تا راهنماها بازتولید/append شوند.</li>
+    <li><b>تغییرِ راهنما را commit کن</b> تا کلِ تیم یک‌دست بمانند.</li>
+  </ol>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node accent"><b>plan mode → پیشنهادِ Claude Code</b></div>
+      <span class="arrow down">←</span>
+      <div class="node red"><b>کشفِ نقضِ قرارداد</b><small>e.g. fillable</small></div>
+      <span class="arrow down">←</span>
+      <div class="node amber"><b>به‌روزرسانیِ راهنما</b></div>
+      <span class="arrow down">←</span>
+      <div class="node green"><b>اجرای دوباره → کدِ منطبق ✅</b></div>
+      <span class="arrow down">←</span>
+      <div class="node green"><b>commit برای کلِ تیم</b></div>
+    </div>
+    <div class="cap">نقض را در plan mode بگیر، راهنما را اصلاح کن، برای تیم commit کن</div>
+  </div>
+
+  <!-- SUMMARY -->
+  <h2><span class="num">★</span> جمع‌بندی</h2>
+  <table>
+    <tr><th>مفهوم</th><th>توضیح</th></tr>
+    <tr><td><b>Nip it in the bud</b></td><td>جلوی اشتباه را همان اول بگیر</td></tr>
+    <tr><td><b>Convention Mismatch</b></td><td>ناسازگاریِ کدِ AI با استانداردِ تیم</td></tr>
+    <tr><td><b>Plan Mode</b></td><td>از AI بخواه اول فقط طراحی کند، بعد کد بنویسد</td></tr>
+    <tr><td><b>Paper Cut</b></td><td>اشتباهِ کوچکِ تکرارشونده که باید تبدیل به قانون شود</td></tr>
+    <tr><td><b>Guidelines</b></td><td>فایلِ قوانینِ دائمی که AI همیشه باید رعایت کند</td></tr>
+  </table>
+
+  <div class="card">
+    <p style="margin:0">
+      <b>نکته‌ی پایانی:</b> فایل‌های راهنما مثلِ <code>laravel.md</code> مهم‌تر از Prompt هستند؛
+      چون Prompt یک‌بار استفاده می‌شود اما این فایل‌ها دائمی‌اند. هر اشتباهِ AI یک فرصت است برای
+      بهتر کردنِ فایلِ راهنما.
+    </p>
+  </div>
+
+  <!-- ONE-LINE -->
+  <h2><span class="num">✦</span> خلاصه‌ی یک‌خطی</h2>
+  <div class="card">
+    <p>
+      تا Claude Code قراردادی را نقض کرد، توقف کن <b style="color:var(--green)">←</b>
+      یک قانون به <code>ai/guidelines/laravel.md</code> اضافه کن <b style="color:var(--green)">←</b>
+      دوباره اجرا کن و <span class="en">commit</span> بزن؛ این‌طور فایلِ راهنما به مرور تبدیل به
+      «حافظه‌ی دائمیِ» پروژه‌ات می‌شود.
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

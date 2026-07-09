@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دو مدل، یک ویژگی: پیاده‌سازی ترجمه و دوبله با Claude + Codex</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --card:#1c2230; --line:#2d3748;
+    --txt:#e6edf3; --muted:#9aa6b2; --accent:#7c5cff; --accent2:#22d3ee;
+    --red:#ef4444; --green:#22c55e; --amber:#f59e0b; --blue:#3b82f6; --pink:#e879f9;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:Vazirmatn,"Noto Sans Arabic","Segoe UI",Tahoma,"DejaVu Sans",sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:1020px; margin:0 auto; padding:24px 20px 80px}
+  code,.mono{font-family:"Fira Code",Consolas,monospace; direction:ltr; unicode-bidi:embed}
+  code{background:#0b0f17; color:var(--accent2); padding:2px 7px; border-radius:6px; font-size:.88em}
+  pre{background:#05080e; border:1px solid var(--line); border-radius:12px; padding:16px;
+    overflow-x:auto; direction:ltr; text-align:left; margin:16px 0}
+  pre code{background:none; color:#cdd9e5; padding:0}
+  .tk-c{color:#8b949e} .tk-k{color:#ff7b72} .tk-s{color:#a5d6ff} .tk-f{color:#d2a8ff} .tk-v{color:#79c0ff}
+
+  .hero{
+    background:linear-gradient(135deg,#1a1530,#101826);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{content:""; position:absolute; left:-60px; top:-60px; width:200px; height:200px;
+    background:radial-gradient(circle,rgba(124,92,255,.35),transparent 70%);}
+  .badge{display:inline-block; background:var(--accent); color:#fff; font-size:.8rem;
+    padding:5px 14px; border-radius:999px; margin-bottom:14px; font-weight:700}
+  .hero h1{margin:.2em 0; font-size:1.9rem; line-height:1.5}
+  .hero .sub{color:var(--muted); margin:8px 0 0; font-size:1rem}
+  .hero .meta{color:var(--muted); font-size:.9rem; display:flex; gap:18px; flex-wrap:wrap; margin-top:12px}
+  .hero .meta span{display:inline-flex; gap:6px; align-items:center}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:22px 0}
+  .card.tip{border-right:5px solid var(--green)}
+  .card.warn{border-right:5px solid var(--amber)}
+  .card.info{border-right:5px solid var(--blue)}
+  .card.err{border-right:5px solid var(--red)}
+  .card h3{margin-top:0; display:flex; align-items:center; gap:8px}
+
+  h2{font-size:1.5rem; margin-top:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px}
+  h3{font-size:1.2rem; margin-top:28px; color:var(--accent2)}
+  h4{font-size:1.05rem; margin-top:20px; color:var(--muted)}
+
+  .num{flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:var(--accent);
+    color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem}
+
+  .figure{background:#0b0f17; border:1px dashed var(--line); border-radius:14px; padding:26px 18px; margin:22px 0}
+  .cap{color:var(--muted); font-size:.85rem; text-align:center; margin-top:14px}
+  .cap b{color:var(--accent2)}
+
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .arr{color:var(--accent2); font-size:1.6rem; font-weight:800; line-height:1; user-select:none}
+  .arr.d{transform:rotate(90deg); display:block}
+
+  .node{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg2); border:2px solid var(--line); border-radius:12px; padding:12px 18px;
+    min-width:110px; text-align:center; font-weight:700; font-size:.95rem}
+  .node small{font-weight:400; color:var(--muted); direction:ltr; font-size:.75rem; margin-top:3px}
+  .node.purple{border-color:var(--accent); background:rgba(124,92,255,.12)}
+  .node.blue{border-color:var(--blue); background:rgba(59,130,246,.1)}
+  .node.green{border-color:var(--green); background:rgba(34,197,94,.1)}
+  .node.amber{border-color:var(--amber); background:rgba(245,158,11,.1)}
+  .node.red{border-color:var(--red); background:rgba(239,68,68,.1)}
+  .node.pink{border-color:var(--pink); background:rgba(232,121,249,.1)}
+  .node.sm{min-width:80px; padding:8px 14px; font-size:.85rem}
+  .node.lg{min-width:140px; padding:14px 22px}
+
+  .tree-top{display:flex; justify-content:center}
+  .tree-branches{display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:16px}
+  .conn{height:16px; width:2px; background:var(--line); margin:0 auto}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:12px 14px; text-align:right}
+  th{background:var(--bg2); color:var(--accent2)}
+  tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+  .steps{counter-reset:s; list-style:none; padding:0; margin:0}
+  .steps>li{position:relative; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 64px 16px 18px; margin:14px 0}
+  .steps>li::before{counter-increment:s; content:counter(s); position:absolute; right:16px; top:16px;
+    width:34px; height:34px; background:var(--accent2); color:#04222b; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:800}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:680px){.split{grid-template-columns:1fr}}
+  .col{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .col h4{margin:0 0 8px; display:flex; gap:8px; align-items:center}
+  .col ul{margin:8px 0 0; padding-right:18px}
+
+  .progress-track{display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin:20px 0}
+  .p-step{display:flex; flex-direction:column; align-items:center; gap:4px; min-width:90px}
+  .p-dot{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem}
+  .p-dot.done{background:var(--green); color:#04222b}
+  .p-dot.cur{background:var(--amber); color:#1c1400}
+  .p-dot.next{background:var(--bg2); border:2px solid var(--line); color:var(--muted)}
+  .p-label{font-size:.78rem; color:var(--muted)}
+  .p-arr{color:var(--line); font-size:1.3rem}
+
+  .pill{display:inline-block; background:var(--bg2); border:1px solid var(--line); border-radius:999px;
+    padding:3px 12px; font-size:.82rem; margin:3px 2px}
+  .kbd{background:#05080e; border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-family:monospace; direction:ltr}
+
+  footer{margin-top:60px; text-align:center; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:24px}
+  a{color:var(--accent2)}
+  .tag{display:inline-block; font-size:.75rem; padding:2px 10px; border-radius:999px; margin:2px}
+  .tag.ai{background:rgba(124,92,255,.2); color:var(--accent)}
+  .tag.lv{background:rgba(34,197,94,.15); color:var(--green)}
+  .tag.bg{background:rgba(245,158,11,.15); color:var(--amber)}
+  .tag.wf{background:rgba(59,130,246,.15); color:var(--blue)}
+  .command{display:block; background:#0b0f17; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; direction:ltr; text-align:left; font-family:"Fira Code",Consolas,monospace; font-size:.88rem; color:var(--accent2)}
+  .prompt-label{display:block; color:var(--muted); font-size:.78rem; margin-top:8px; margin-bottom:4px; font-family:Vazirmatn,Tahoma,sans-serif; direction:rtl; text-align:right}
+  .screenshot-placeholder{background:rgba(124,92,255,.08); border:2px dashed var(--accent); border-radius:12px; padding:30px; text-align:center; color:var(--muted); margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>دو مدل، یک ویژگی: پیاده‌سازی ترجمه و دوبله با Claude + Codex</h1>
+  </header>
+
+  <!-- OVERVIEW -->
+  <h2><span class="num">★</span> نقشه کلی درس</h2>
+    <div class="figure">
+      <div class="flow vert" style="gap:10px">
+        <div class="node purple lg" style="min-width:200px">هدف: افزودن ترجمه و دوبله به ویدئوها</div>
+        <div style="display:flex;justify-content:center;gap:4px;align-items:center;flex-wrap:wrap">
+          <div class="node sm" style="border-color:var(--accent);padding:5px 10px;font-size:.8rem">شناخت هدف</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--blue);padding:5px 10px;font-size:.8rem">آماده‌سازی اطلاعات</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--green);padding:5px 10px;font-size:.8rem">مشورت و تصمیم</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--amber);padding:5px 10px;font-size:.8rem">ساخت نسخه اول</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--red);padding:5px 10px;font-size:.8rem">آزمایش و رفع خطا</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--pink);padding:5px 10px;font-size:.8rem">بررسی با دو مدل</div>
+          <div class="arr" style="font-size:.85rem">←</div>
+          <div class="node sm" style="border-color:var(--accent2);background:rgba(34,207,238,.08);padding:5px 10px;font-size:.8rem">نهایی‌سازی و تحویل</div>
+        </div>
+      </div>
+      <div class="cap"><b>هفت گام ساده:</b> از تعریف هدف تا تحویل نتیجه نهایی</div>
+    </div>
+
+  <!-- ===== 1. CONTEXT ===== -->
+  <h2><span class="num">۱</span> زمینه‌سازی: مشکل چیست؟</h2>
+
+  <section class="card info">
+    <h3>📌 این درس درباره چیست؟</h3>
+    <p>
+      جفری وی در این درس نشان می‌دهد که چطور یک ویژگی واقعی و پیچیده را با کمک دو مدل هوش مصنوعی مختلف
+      (<b>Claude</b> و <b>Codex</b>) پیاده‌سازی کند. سناریوی درس: لاراکستس ارائه‌دهنده ویدئوی خود را
+      به <b>Mux</b> تغییر داده و حالا می‌خواهد قابلیت <b>ترجمه و دوبله صوتی هوش مصنوعی</b> را به ویدئوها اضافه کند.
+    </p>
+    <p>
+      Mux یک سرویس برای مدیریت و پخش ویدیو است. اگر بخواهیم در وب‌سایت یا اپلیکیشن خود ویدیو قرار دهیم،
+      می‌توانیم از Mux استفاده کنیم تا بدون درگیر شدن با پیچیدگی‌های فنی، ویدیوها را به‌راحتی آپلود و پخش کنیم.
+    </p>
+  </section>
+
+  <div class="figure">
+    <div class="flow">
+      <div class="node purple lg">📹 ویدئوهای لاراکستس<small style="direction:rtl">۱۰۰+ ساعت محتوا</small></div>
+      <div class="arr">←</div>
+      <div class="node blue lg">پلیر Mux<small>سرویس جدید ویدئو</small></div>
+      <div class="arr">←</div>
+      <div class="node green lg">➕ ترجمه و دوبله<small>قابلیت جدید هوش مصنوعی</small></div>
+    </div>
+    <div class="cap"><b>مسیر تغییر:</b> ویدئوهای قبلی ← سرویس Mux ← افزودن ترجمه</div>
+  </div>
+
+  <p>
+    یکی از قابلیت‌های مهمی که در مستندات Mux دیده شده، پشتیبانی از <b>ترجمه خودکار</b> و <b>دوبله صوتی</b>
+    با استفاده از <b>هوش مصنوعی</b> است. این قابلیت قبلاً در سایت وجود داشته و اکنون قرار است با سرویس جدید
+    پیاده‌سازی شود.
+  </p>
+
+  <div class="card tip">
+    <b>💡 شروع کار:</b> جفری <b>Claude Code</b> را با این فلگ اجرا می‌کند:
+    <span class="command">claude --dangerously-skip-permissions</span>
+    این فلگ به این معناست که <b>Claude Code تمام درخواست‌های مربوط به گرفتن مجوز از کاربر را نادیده می‌گیرد</b>
+    و بدون اینکه برای هر عمل حساس از شما تأیید بخواهد، آن‌ها را اجرا می‌کند. روشی سریع برای تیم‌های باتجربه.
+  </div>
+
+  <!-- ===== 2. FEEDING DOCS ===== -->
+  <h2><span class="num">۲</span> تغذیه مستندات به AI</h2>
+
+  <p>
+    یکی از مهم‌ترین تکنیک‌های این درس: <b>چطور مستندات را به هوش مصنوعی بدهیم</b>.
+    امروزه در مستندات فنی، لینک‌هایی وجود دارد که مخصوص کپی کردن محتوا برای استفاده در هوش مصنوعی هستند.
+  </p>
+
+  <div class="split">
+    <div class="col green">
+      <h4>✅ روش مدرن (مورد استفاده جفری)</h4>
+      <p>از دکمه <b>Copy Page</b> در مستندات استفاده کن. بیشتر سایت‌های جدید این دکمه را دارند.
+      کل صفحه را در کانتکست کلود پیست کن.</p>
+    </div>
+    <div class="col amber">
+      <h4>⚠️ روش سنتی</h4>
+      <p>قبلاً مجبور بودی لینک بدی و امیدوار باشی AI محتوا را کشف کند. حالا مستندات کامل را <b>خودت</b> در اختیارش می‌گذاری.</p>
+    </div>
+  </div>
+
+  <p>جفری به بخش مستندات Mux در آدرس زیر می‌رود:</p>
+  <span class="command">mux.com/docs/examples/ai-translation-dubbing</span>
+  <p>دکمه <b>Copy Page</b> را در این صفحه می‌زند و در Claude Code پرامپت زیر را می‌نویسد و متن کپی‌شده را paste می‌کند:</p>
+
+  <div class="card tip">
+    <span class="prompt-label">📝 پرامپت اولیه:</span>
+    <span class="command">Consume this documentation for mux audio translation</span>
+  </div>
+
+  <p>
+    سپس وارد حالت <b>Plan Mode</b> می‌شود تا ابتدا فقط تحلیل و طراحی انجام شود. برای فعال‌سازی Plan Mode
+    از کلید <kbd>Shift+Tab</kbd> استفاده می‌کند. پرامپت زیر را می‌دهد:
+  </p>
+
+  <div class="card warn">
+    <span class="prompt-label">📝 پرامپت Plan Mode:</span>
+    <pre style="direction:ltr;text-align:left"><code>we are already using mux for our video embeds , but now i want to add audio
+translations and dubbing to these assets on mux.So we need a way to review
+this documentation ,follow the steps ,create the translation for a set
+number of languages, and then I want to update the existing assets that we
+have on muxs to include this new track. So I want you to review this,make
+a plan, ask me any questions you need to, and then we can get started.</code></pre>
+  </div>
+
+  <!-- ===== 3. PLANNING ===== -->
+  <h2><span class="num">۳</span> برنامه‌ریزی و انتخاب زبان‌ها</h2>
+
+  <p>
+    بعد از نوشتن پرامپت بالا، یک ویزارد تعاملی باز می‌شود. AI شروع به پرسیدن سؤال می‌کند تا جزئیات را مشخص کند.
+    درباره انتخاب زبان‌هایی صحبت می‌شود که سیستم می‌خواهد محتوا را به آن‌ها دوبله کند.
+  </p>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node purple lg">۱. کلود مستندات Mux را می‌خواند</div>
+      <div class="arr d">→</div>
+      <div class="node blue lg">۲. تحلیل و پیش‌نیازها را شناسایی می‌کند</div>
+      <div class="arr d">→</div>
+      <div class="node amber lg">۳. سؤال می‌پرسد: «کدام زبان‌ها؟»</div>
+      <div class="arr d">→</div>
+      <div class="node green lg">۴. جفری پاسخ می‌دهد</div>
+      <div class="arr d">→</div>
+      <div class="node pink lg">۵. تعیین Scope: ترجمه محتوای قبلی + ویدئوهای جدید</div>
+      <div class="arr d">→</div>
+      <div class="node lg" style="border-color:var(--accent2);background:rgba(34,207,238,.08)">۶. طرح نهایی آماده ← اجرا</div>
+    </div>
+    <div class="cap"><b>چرخه برنامه‌ریزی:</b> تحلیل ← سؤال ← تصمیم ← اجرا</div>
+  </div>
+
+  <h3>انتخاب زبان‌های هدف</h3>
+  <p>AI یکسری زبان پیشنهاد می‌دهد و جفری پرامپت زیر را می‌نویسد:</p>
+
+  <div class="card tip">
+    <span class="prompt-label">📝 پرسش برای انتخاب زبان:</span>
+    <span class="command">Which three languages do you think based on Larracas traffic would be the best choices for us?</span>
+  </div>
+
+  <p>
+    هوش مصنوعی با بررسی آمار بازدید کاربران (ترافیک) سایت Laracasts متوجه می‌شود که زبان‌هایی مثل
+    <b>اسپانیایی</b>، <b>پرتغالی</b> و <b>ژاپنی</b> بیشترین مخاطب را دارند و این‌ها به عنوان بهترین گزینه‌ها
+    برای دوبله انتخاب می‌شوند.
+  </p>
+
+  <div class="card warn">
+    <b>🎯 نکته:</b> جفری اشاره می‌کند که حتی اگر داده‌ها نشان دهند زبان ژاپنی ترافیک زیادی ندارد،
+    ممکن است دلیلش این باشد که هنوز ترجمه ژاپنی وجود ندارد. مشکل رایج در ترجمه این است که همیشه
+    زبان‌های بیشتری برای اضافه کردن وجود دارد و این کار هزینه‌بر است. در نهایت تصمیم گرفته می‌شود
+    فعلاً با سه زبان انتخاب‌شده ادامه دهند.
+    <span class="command" style="margin-top:8px">let's go with those three for now</span>
+  </div>
+
+  <h3>تعیین محدوده (Scope)</h3>
+  <p>
+    AI می‌پرسد: ترجمه فقط برای ویدئوهای قدیمی انجام بشه یا برای ویدئوهای جدید هم ادامه پیدا کنه؟
+    <br>تصمیم می‌گیریم: <b>هر دو</b>. هم ویدئوهای قبلی ترجمه بشن، هم ویدئوهای جدید خودکار ترجمه شن.
+  </p>
+
+  <!-- ===== 4. FIRST DRAFT ===== -->
+  <h2><span class="num">۴</span> پیاده‌سازی: پیش‌نویس اول</h2>
+
+  <p>
+    بعد از مشخص شدن جزئیات، <b>Claude Code</b> یک برنامه (Plan) از کارهایی که باید انجام بشه آماده می‌کند.
+    این plan شامل قدم‌های فنی، فایل‌هایی که باید ساخته بشن، و ترتیب انجام کارهاست.
+  </p>
+
+  <p>
+    جفری می‌گوید: «ما برنامه‌مان را داریم. این بار خیلی آگاهانه می‌خواهیم سریع پیش برویم چون بعداً
+    قرار است یک بازبینی کد (code review) توسط Codex داشته باشیم.»
+  </p>
+
+  <p>
+    در زیر plan چند گزینه هست. جفری گزینه <b>Clear Context &amp; Bypass Permissions</b>
+    را انتخاب می‌کند (یعنی context پاک بشه و مجوزها رد بشه) و نسخه اولیه این قابلیت را پیاده‌سازی می‌کند.
+  </p>
+
+  <div class="card tip">
+    <b>📊 نتیجه:</b> ✅ ۱۴ تا از ۱۴ تست پاس شد ✅ Pint پاک بود ✅ تنها ارور PHPStan مربوط به قبل بود
+  </div>
+
+  <h3>آنچه کلود در پیش‌نویس اول ساخت</h3>
+
+  <ol class="steps">
+    <li>
+      <b>مایگریشن و مدل</b>
+      <p>یک جدول در دیتابیس ساخته می‌شود که مشخص می‌کند هر ویدیو به چه زبانی ترجمه شده و فایل صوتی ترجمه‌شده کجاست.</p>
+      <p><b>نام جدول:</b> <code>video_audio_translation</code> — هر ویدیو برای هر زبان فقط یک رکورد می‌تواند داشته باشد.</p>
+    </li>
+    <li>
+      <b>فایل <code>config/dubbing.php</code></b>
+      <p>یک فایل تنظیمات برای زبان‌ها. هر وقت خواستیم زبان جدید اضافه کنیم، فقط این فایل را تغییر می‌دهیم.</p>
+      <pre><code><span class="tk-k">return</span> [
+    <span class="tk-s">'es'</span> => <span class="tk-s">'Spanish'</span>,
+    <span class="tk-s">'pt'</span> => <span class="tk-s">'Portugues'</span>,
+    <span class="tk-s">'ja'</span> => <span class="tk-s">'Japanese'</span>
+];</code></pre>
+    </li>
+    <li>
+      <b>سرویس ElevenLabs — اضافه کردن متدهای دوبله</b>
+      <p>یک سرویس برای Eleven Labs از قبل هست. چند تابع جدید به آن اضافه می‌شود.</p>
+    </li>
+    <li>
+      <b>Mux Service — افزودن متد audio track</b>
+    </li>
+    <li>
+      <b><code>DubVideoAudioJob</code></b>
+      <p>یک job (کار پس‌زمینه‌ای) برای هر asset که داریم اجرا می‌شود. بعد از ساخته شدن ترجمه، آن را به فایل ویدیویی Mux وصل می‌کند.</p>
+    </li>
+    <li>
+      <b>Batch command</b>
+      <p>یک دستور (command) برای فرآیند دوبله.</p>
+    </li>
+    <li>
+      <b>Pipeline integration</b>
+      <p>این را داخل روند آپلود ویدئو قرار می‌دهیم. یعنی وقتی ویدئوی جدید آپلود می‌شود، ترجمه هم خودکار اجرا شود.</p>
+    </li>
+    <li>
+      <b>Horizon config</b>
+      <p>Horizon ابزار مدیریت صف در لاراول است. با آن یک صف جدا برای دوبله تنظیم می‌کنیم تا ترجمه‌ها با بقیه کارهای سایت تداخل نداشته باشند و به ترتیب پردازش شوند.</p>
+    </li>
+  </ol>
+
+  <h3>🔧 بازآرایی: مرتب‌سازی کد</h3>
+
+  <p>
+    جفری دید همه متدهای دوبله (<code>createDubbing</code>، <code>getDubbing</code>، <code>downloadDub</code>)
+    داخل یک کلاس قاطی شده‌اند. پس یک کلاس جدا برایشان ساخت تا کد تمیزتر شود.
+  </p>
+
+  <div class="split">
+    <div class="col red">
+      <h4>❌ قبل از بازآرایی</h4>
+      <pre><code><span class="tk-k">class</span> <span class="tk-f">ElevenLabsService</span> {
+  <span class="tk-k">public function</span> <span class="tk-f">createDubbing</span>() { <span class="tk-c">/* ... */</span> }
+  <span class="tk-k">public function</span> <span class="tk-f">getDubbing</span>() { <span class="tk-c">/* ... */</span> }
+  <span class="tk-k">public function</span> <span class="tk-f">downloadDub</span>() { <span class="tk-c">/* ... */</span> }
+}</code></pre>
+      <p>همه متدها suffix "Dubbing" دارند → بو!</p>
+    </div>
+    <div class="col green">
+      <h4>✅ بعد از بازآرایی</h4>
+      <pre><code><span class="tk-k">class</span> <span class="tk-f">ElevenLabsAudioDub</span> {
+  <span class="tk-k">public function</span> <span class="tk-f">create</span>() { <span class="tk-c">/* ... */</span> }
+  <span class="tk-k">public function</span> <span class="tk-f">get</span>() { <span class="tk-c">/* ... */</span> }
+  <span class="tk-k">public function</span> <span class="tk-f">download</span>() { <span class="tk-c">/* ... */</span> }
+}</code></pre>
+      <p>یک کلاس اختصاصی با نام‌های تمیزتر</p>
+    </div>
+  </div>
+
+  <div class="card tip">
+    <b>💡 قانون:</b> وقتی یک کلاس پر از متدهای با suffix تکراری می‌شود، معمولاً نشانه این است که باید
+    <b>refactor شود و به چند کلاس جدا تقسیم شود</b> (اصل <b>SRP</b> در SOLID: هر کلاس یک مسئولیت).
+  </div>
+
+  <h3>✨ بهبود: متد translate روی مدل Video</h3>
+
+  <p>
+    <b>Video</b> مدل اصلی ویدئوها در لاراول است. جفری پیشنهاد داد یک متد به نام <code>translate()</code>
+    به آن اضافه کند که یک <b>Enum</b> دریافت کند. Enum یعنی یک نوع داده که لیست ثابتی از مقدارها دارد
+    (مثلاً <code>DubbingLanguage::Spanish</code>). هرجا صدا بزنیم <code>$video->translate(...)</code>
+    کار ترجمه انجام می‌شود. پس در Claude Code پرامپت زیر را نوشت:
+  </p>
+
+  <div class="card warn">
+    <span class="prompt-label">📝 پرامپت جفری:</span>
+    <pre style="direction:ltr;text-align:left"><code>so for your test with a single video example code, I think that should
+probably be a method on the video model instead. Why don't we call the
+method translate? It will accept the language code, or we could use an
+enum if you think that's appropriate. And that method would be responsible
+for delegating to the audio translation relationship and creating that
+record, and then it would also dispatch the job as well. That way we can
+do all of that code with a single method call on the video model.</code></pre>
+  </div>
+
+  <p>
+    حالا با یک خط کد (<code>$video->translate(DubbingLanguage::Spanish)</code>)
+    ترجمه شروع می‌شود. نیازی نیست جزئیات جدول یا job را بلد باشیم.
+  </p>
+
+  <p>سپس جفری می‌پرسد:</p>
+  <div class="card tip">
+    <span class="prompt-label">📝 پرسش برای قدم بعدی:</span>
+    <span class="command">what are the next steps to get started?</span>
+  </div>
+
+  <div class="card info">
+    <b>پاسخ AI:</b>
+    <ul style="margin-top:8px">
+      <li>اول migration را اجرا کن</li>
+      <li>تنظیمات محیط را بررسی کن</li>
+      <li>Horizon را ری‌استارت کن</li>
+      <li>بعد با یک ویدیوی تکی تست کن تا مطمئن شوی همه چیز درست کار می‌کند</li>
+    </ul>
+  </div>
+
+  <!-- ===== 4.1 REAL TESTING ===== -->
+  <h2><span class="num">۴.۱</span> تست در دنیای واقعی</h2>
+
+  <p>جفری روند کاری را در عمل تست می‌کند — از Tinker تا Horizon و رفع باگ.</p>
+
+  <div class="progress-track">
+    <div class="p-step"><div class="p-dot done">✓</div><span class="p-label">Migration</span></div>
+    <div class="p-arr">←</div>
+    <div class="p-step"><div class="p-dot done">✓</div><span class="p-label">Tinker</span></div>
+    <div class="p-arr">←</div>
+    <div class="p-step"><div class="p-dot done">✓</div><span class="p-label">Horizon</span></div>
+    <div class="p-arr">←</div>
+    <div class="p-step"><div class="p-dot cur">!</div><span class="p-label">❌ باگ</span></div>
+    <div class="p-arr">←</div>
+    <div class="p-step"><div class="p-dot done">✓</div><span class="p-label">رفع باگ</span></div>
+    <div class="p-arr">←</div>
+    <div class="p-step"><div class="p-dot done">✓</div><span class="p-label">✅ آماده</span></div>
+  </div>
+
+  <h3>اجرای migration</h3>
+  <span class="command">php artisan migrate</span>
+
+  <h3>تست با Tinker</h3>
+  <p>ابتدا Tinker را اجرا می‌کند:</p>
+  <span class="command">php artisan tinker</span>
+
+  <p>سپس داخل Tinker کد زیر را می‌نویسد:</p>
+  <pre><code>$v = App\Models\Video::latest()->published()->first();</code></pre>
+  <p>
+    از مدل Video استفاده می‌کند: آخرین ویدیو را می‌گیرد، فقط ویدیوهایی که status = published دارند
+    (نه scheduled)، و اولین نتیجه را برمی‌گرداند. ویدیو: <i>Silent Money Bug from Mars</i>
+    مربوط به دوره <i>Jeremy's Nightmare Debugging</i>.
+  </p>
+
+  <p>حالا ترجمه را فراخوانی می‌کند:</p>
+  <pre><code>$v->translate(App\DubbingLanguage::Spanish);</code></pre>
+
+  <p>
+    این دستور یک job را dispatch می‌کند. رابطه (relationship) را در دیتابیس ایجاد می‌کند و job برای
+    پردازش ارسال می‌شود.
+  </p>
+
+  <h3>اجرای Horizon</h3>
+  <span class="command">php artisan horizon</span>
+
+  <p>
+    Horizon اجرا می‌شود اما job با شکست مواجه می‌شود (failed). در دیتابیس در جدول audio translations
+    وضعیت شده <code>failed</code>. دلیل: یک متد به نام <code>getStaticRenditions</code> پیدا نشده
+    (undefined method).
+  </p>
+
+  <h3>رفع باگ</h3>
+
+  <div class="split">
+    <div class="col err">
+      <h4>🐛 باگی که AI ساخت</h4>
+      <pre><code>Call to undefined method
+getStaticRenditions()</code></pre>
+      <p>AI از متدی استفاده کرد که وجود نداشت.</p>
+    </div>
+    <div class="col green">
+      <h4>🔧 رفع باگ</h4>
+      <p>جفری ارور را کپی کرد و به Claude داد:</p>
+      <span class="command">Yes Screwed up, son</span>
+      <span class="command" style="margin-top:4px">Call to undefined method MuxPhp\AssetsApi::getStaticRenditions()</span>
+      <p>AI ارور را دید، متد اشتباه را اصلاح کرد.</p>
+    </div>
+  </div>
+
+  <p>
+    بعد از رفع باگ، جفری رکورد قبلی را پاک می‌کند و دوباره تست می‌کند:
+  </p>
+  <pre><code>$v->audio()->translation()->delete();</code></pre>
+  <p>دوباره دستور <code>translate</code> را اجرا می‌کند و Horizon را راه می‌اندازد:</p>
+  <span class="command">php artisan horizon</span>
+
+  <p>
+    این بار fail نشد. بعد از حدود یک دقیقه پردازش کامل شد. وضعیت ترجمه اسپانیایی <code>complete</code>
+    شده. فایل صوتی روی S3 است و track به Mux attach شده.
+  </p>
+
+  <div class="card tip">
+    <b>✅ نتیجه نهایی:</b> پلیر Mux زبان اسپانیایی را نشان داد. جفری تست کرد و کار کرد.
+  </div>
+
+  <!-- ===== 5. TWO MODEL WORKFLOW ===== -->
+  <h2><span class="num">۵</span> گردش کار دو مدلی: Claude + Codex</h2>
+
+  <p>
+    مهم‌ترین بخش درس: چرا و چطور از <b>دو مدل مختلف</b> برای یک ویژگی استفاده کنیم؟
+  </p>
+
+  <div class="card info">
+    <h3>🎯 چرا دو مدل؟</h3>
+    <p>هر مدل هوش مصنوعی نقاط قوت و ضعف خودش را دارد. با ترکیب نظر دو مدل، بازبینی کامل‌تر و
+    دقیق‌تری خواهید داشت. کلود <b>کانتکست کامل پروژه</b> را دارد و تصمیم‌گیرنده نهایی است.
+    Codex با <b>چشمانی تازه</b> به کد نگاه می‌کند و چیزهایی می‌بیند که ممکن است کلود از آنها
+    عبور کرده باشد.</p>
+  </div>
+
+  <h3>سه گزینه برای Code Review</h3>
+  <ol class="steps">
+    <li>بررسی کد در همان context فعلی Claude Code</li>
+    <li>شروع یک session جدید در Claude Code</li>
+    <li>استفاده از یک مدل دیگر مثل Codex برای بررسی مستقل ← <b>انتخاب جفری</b></li>
+  </ol>
+
+  <p>
+    جفری روش سوم را انتخاب می‌کند. کلود نقش اصلی را دارد و Codex نقش reviewer.
+    با استفاده از دو مدل مختلف هوش مصنوعی می‌تواند دو دیدگاه مستقل برای بررسی کد بگیرد.
+    Codex فقط نقش reviewer را دارد و نکاتش را مطرح می‌کند، اما کلود مسئول اصلی تصمیم‌گیری است
+    که آیا آن نکات مهم و مرتبط هستند یا نه.
+  </p>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node purple lg">۱. Claude: پیاده‌سازی ویژگی<small>دست اول</small></div>
+      <div class="arr d">→</div>
+      <div class="node amber lg">۲. Codex: بازبینی کد<small>چشمان تازه</small></div>
+      <div class="arr d">→</div>
+      <div class="node green lg">۳. Claude: ارزیابی و اعمال تغییرات<small>حرف آخر با کلود</small></div>
+      <div class="arr d">→</div>
+      <div class="node blue lg">۴. انسان (جفری): بازبینی نهایی<small>تصمیم‌گیرنده</small></div>
+    </div>
+    <div class="cap"><b>چهار مرحله:</b> پیاده‌سازی ← بازبینی ← ارزیابی ← تأیید نهایی</div>
+  </div>
+
+  <!-- ===== 5.1 BUILDING SKILL ===== -->
+  <h2><span class="num">۵.۱</span> ساختن Skill برای بازبینی با Codex</h2>
+
+  <p>
+    جفری از کلود می‌خواهد یک <b>Skill</b> به نام <code>codex-review</code> بسازد.
+    یعنی کلود <u>خودش</u> Skill را برای خودش می‌سازد!
+  </p>
+
+  <div class="card tip">
+    <span class="prompt-label">📝 پرامپت ساخت Skill:</span>
+    <pre style="direction:ltr;text-align:left"><code>I want you to make a skill for me. It's going to be called codex-review.
+And its job is to request a peer review from the codex model. And then it
+will implement the feedback and suggestions only if you feel they are
+worthy and valid. So which consists of a handful of steps. Step one would
+be send a request to codex to review the uncommitted files. Step two
+would be present the feedback in a clear and formatted way. And then step
+three would be for you to evaluate and implement the requested changes and
+updates only if you feel they are warranted and necessary.</code></pre>
+  </div>
+
+  <p>
+    این skill داخل یک پوشه مخصوص به نام <code>.claude/skills/codex-review/</code> قرار می‌گیرد
+    و فایل اصلی آن <code>SKILL.md</code> است. محتوای ساخته‌شده:
+  </p>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node purple lg">۱. درخواست: «یک Skill برایم بساز»</div>
+      <div class="arr d">→</div>
+      <div class="node blue lg">۲. پوشه Skill ساخته می‌شود</div>
+      <div class="arr d">→</div>
+      <div class="node amber lg">۳. فایل SKILL.md ایجاد می‌شود</div>
+      <div class="arr d">→</div>
+      <div class="node green lg">۴. جفری پرامپت را شخصی‌سازی می‌کند</div>
+    </div>
+    <div class="cap"><b>نتیجه:</b> Claude یک Skill برای بازبینی با Codex می‌سازد</div>
+  </div>
+
+  <h3>محتویات Skill <code>codex-review</code></h3>
+  <p>این Skill تعیین می‌کند که Claude کد را به Codex بدهد تا بازبینی کند،
+  نتیجه را نمایش دهد، و در نهایت خودش تصمیم بگیرد کدام تغییرات اعمال شود:</p>
+  <pre><code><span class="tk-c">---</span>
+<span class="tk-k">name:</span> <span class="tk-s">codex-review</span>
+<span class="tk-k">description:</span> <span class="tk-s">Request a peer review from OpenAI's Codex model,
+present the feedback, then evaluate and implement only the suggestions
+that are warranted.</span>
+<span class="tk-c">---</span>
+
+<span class="tk-c"># Codex Review</span>
+
+You are performing a peer review workflow using OpenAI's Codex CLI to
+get an independent code review of uncommitted changes, then critically
+evaluating and selectively implementing the feedback.
+
+### Step 1: Request the Review
+
+Run the Codex CLI review command against all uncommitted changes:
+
+codex review "Run git diff --cached to see the staged changes. If nothing
+is staged, say so and stop. Otherwise, review the diff as an expert code
+reviewer specializing in Laravel, PHP, Vue.js, Inertia.js, and Tailwind
+CSS. Provide: 1) Critical Issues - bugs, security vulnerabilities, or
+breaking changes that MUST be fixed. 2) Improvements - concrete
+suggestions for better code quality, performance, or maintainability.
+3) Nitpicks - minor style or preference items (low priority). Be
+specific. Reference exact lines from the diff. Provide code examples for
+suggested fixes. Do NOT comment on formatting or whitespace. Do NOT
+suggest adding comments or docblocks unless something is genuinely
+confusing. Keep your review concise and actionable."
+
+If the command fails (e.g. not authenticated, not installed), inform
+the user and stop.
+
+### Step 2: Present the Feedback
+
+Display the full Codex review output to the user in a clear, formatted
+way. Organize the feedback into categories if possible:
+- <b>Bugs / Correctness</b> — issues that would cause incorrect behavior
+- <b>Security</b> — potential vulnerabilities
+- <b>Performance</b> — inefficiencies or optimization opportunities
+- <b>Style / Readability</b> — naming, structure, clarity improvements
+- <b>Other</b> — anything that doesn't fit above
+
+### Step 3: Evaluate and Implement
+
+Critically evaluate each piece of feedback. You are the final arbiter —
+only implement changes that are:
+- Genuinely correct and improve the code
+- Consistent with the project's conventions (see CLAUDE.md)
+- Not introducing unnecessary complexity or over-engineering
+
+For each suggestion, briefly state whether you're <b>accepting</b> or
+<b>skipping</b> it and why. Then implement the accepted changes. Do NOT
+blindly apply all suggestions. Use your own judgment. Skip suggestions
+that are:
+- Stylistic preferences that conflict with this project's conventions
+- Over-engineered solutions for simple problems
+- Incorrect or based on misunderstanding the codebase
+- Already handled elsewhere in the code
+
+After implementing changes, run the relevant tests to make sure nothing
+is broken.</code></pre>
+
+  <div class="card warn">
+    <b>⚠️ نکته:</b> جفری پرامپت را <b>شخصی‌سازی</b> کرد. به Codex گفت چه تخصصی دارد،
+    خطوط دقیق کد را ارجاع بدهد و روی فرمت‌بندی نظر ندهد.
+  </div>
+
+  <p>
+    یعنی Codex فقط روی فایل‌های تغییرکرده و مسائل مهم تمرکز می‌کند، نه روی ظاهر کد.
+  </p>
+
+  <h3>چالش: هماهنگ‌سازی راهنماهای مدل‌ها</h3>
+
+  <p>
+    وقتی از دو مدل مختلف استفاده می‌کنید، هرکدام فایل راهنمای مخصوص خود را می‌خواند:
+  </p>
+
+  <div class="split">
+    <div class="col blue">
+      <h4>🤖 Claude</h4>
+      <p>از <span class="mono">CLAUDE.md</span> استفاده می‌کند</p>
+    </div>
+    <div class="col pink">
+      <h4>🤖 Codex / سایر مدل‌ها</h4>
+      <p>از <span class="mono">AGENTS.md</span> استفاده می‌کند</p>
+    </div>
+  </div>
+
+  <div class="card warn">
+    <b>⚠️ مشکل:</b> هر مدل فایل دستورالعمل (guidelines) متفاوتی دارد و این باعث ناسازگاری در رفتار
+    آن‌ها می‌شود. برای حل این مشکل باید این فایل‌ها را همگام نگه داشت؛ مثلاً با کپی کردن،
+    استفاده از symlink، یا استفاده از یک ابزار مدیریت.
+  </div>
+
+  <h3>راه‌حل: Laravel Boost</h3>
+  <p>جفری از ابزار Boost استفاده می‌کند که خودش این هماهنگی را انجام می‌دهد:</p>
+
+  <span class="command">php artisan boost:install</span>
+
+  <div class="card tip">
+    <b>💡 نحوه کار:</b> این دستور از شما می‌پرسد از کدام ادیتورها و مدل‌ها استفاده می‌کنید
+    (Claude، Codex، Cursor، PHPStorm) و سپس فایل‌های راهنما را برای همه آنها به‌طور یکسان
+    کپی/هماهنگ می‌کند. به این ترتیب هر دو مدل از قوانین یکسانی پیروی می‌کنند.
+  </div>
+
+  <p>
+    بعد از نصب Boost و هماهنگ‌سازی، جفری در کلود می‌نویسد <code>commit</code> تا فایل Skill جدید ثبت شود:
+  </p>
+  <span class="command">commit</span>
+
+  <p>سپس Claude را دوباره اجرا می‌کند:</p>
+  <span class="command">claude --dangerously-skip-permissions</span>
+
+  <p>سپس در کلود دستور <code>/codex-review</code> را می‌زند. کلود کد را به Codex می‌دهد، Codex بازبینی می‌کند و نتیجه را برمی‌گرداند. جفری می‌بیند که Skill درست کار می‌کند.</p>
+
+  <!-- ===== 6. FINALIZATION ===== -->
+  <h2><span class="num">۶</span> نهایی‌سازی: فرمت کردن ← تست ← ثبت نهایی</h2>
+
+  <p>
+    بعد از بازبینی Codex، جفری یک Skill به نام <code>finalize</code> می‌سازد.
+    کار این Skill: کد را مرتب کن، تست‌ها را اجرا کن، اگر مشکلی نبود ثبت کن.
+  </p>
+
+  <pre><code><span class="tk-c">---</span>
+<span class="tk-k">description:</span> <span class="tk-s">Format, test, and commit changes.</span>
+<span class="tk-c">---</span>
+
+1. Run <span class="tk-v">composer run format:dirty</span>
+   <span class="tk-c"># قالب‌بندی و بررسی کیفیت کد</span>
+2. Run <span class="tk-v">pest --parallel</span>
+   <span class="tk-c"># اجرای تست‌ها</span>
+3. If tests fail, stop and report failures
+4. If tests succeed, run <span class="tk-v">git commit</span></code></pre>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node amber lg"><b>۱. قالب‌بندی کد</b><small>مرتب‌سازی خودکار</small></div>
+      <div class="arr d">→</div>
+      <div class="node blue lg"><b>۲. اجرای تست‌ها</b><small>بررسی درست بودن</small></div>
+      <div class="arr d">→</div>
+      <div class="node green lg"><b>۳. ثبت نهایی</b><small>git commit</small></div>
+    </div>
+    <div class="cap"><b>مراحل نهایی‌سازی:</b> مرتب‌سازی ← تست ← ثبت</div>
+  </div>
+
+  <p>
+    جفری این Skill را ساخت تا هربار بعد از اتمام کار، مجبور نباشد سه مرحله را دستی انجام دهد.
+    اگر نبود، باید خودش فرمت‌کننده را اجرا می‌کرد، بعد تست‌ها را، و در نهایت commit می‌زد.
+    با این Skill همه این کارها با یک دستور انجام می‌شود.
+  </p>
+
+  <!-- ===== THREE STAGE WORKFLOW ===== -->
+  <h2><span class="num">★</span> گردش کار سه مرحله‌ای نهایی</h2>
+
+  <p>جفری درس را با معرفی یک <b>الگوی طلایی</b> برای کار با AI به پایان می‌رساند:</p>
+
+  <div class="figure">
+    <div class="flow vert">
+
+      <div class="node purple lg" style="min-width:160px">
+        <span style="font-size:1.4rem">①</span>
+        <b>Agent</b><small>Claude</small>
+      </div>
+      <div style="font-size:.85rem;color:var(--muted);text-align:center;margin:-4px 0 0">کلود ویژگی را می‌سازد</div>
+      <div class="arr d" style="font-size:1rem">→</div>
+
+      <div class="node pink lg" style="min-width:160px">
+        <span style="font-size:1.4rem">②</span>
+        <b>Reviewer</b><small>Codex</small>
+      </div>
+      <div style="font-size:.85rem;color:var(--muted);text-align:center;margin:-4px 0 0">Codex کد را بازبینی می‌کند</div>
+      <div class="arr d" style="font-size:1rem">→</div>
+
+      <div class="node green lg" style="min-width:160px">
+        <span style="font-size:1.4rem">③</span>
+        <b>Human</b><small>شما</small>
+      </div>
+      <div style="font-size:.85rem;color:var(--muted);text-align:center;margin:-4px 0 0">شما بررسی نهایی را انجام دهید</div>
+
+    </div>
+    <div class="cap"><b>سه مرحله:</b> Agent ← Reviewer ← Human</div>
+  </div>
+
+  <div class="card warn">
+    <h3>🔑 اصل طلایی: کلود حرف آخر را می‌زند</h3>
+    <p>جفری تأکید می‌کند که <b>کلود تصمیم‌گیرنده نهایی</b> است. Codex پیشنهاد می‌دهد،
+    اما کلود با توجه به کانتکست کامل پروژه تصمیم می‌گیرد کدام بازخوردها اعمال شوند.
+    <u>کورکورانه همه چیز را قبول نکن</u>.</p>
+  </div>
+
+
+
+  <!-- ===== LESSONS LEARNED ===== -->
+  <h2><span class="num">✓✓</span> جمع‌بندی: درس‌های کلیدی</h2>
+
+  <div class="split">
+    <div class="col green">
+      <h4>✅ کارهایی که باید کرد</h4>
+      <ul>
+        <li>مستندات را مستقیم با <b>Copy Page</b> در کانتکست AI بگذار</li>
+        <li>قبل از کدنویسی، <b>برنامه‌ریزی</b> کن (Plan Mode)</li>
+        <li>از <b>دو مدل</b> مختلف برای دیدگاه‌های مختلف استفاده کن</li>
+        <li>به AI بگو <b>خودش</b> Skillهای مورد نیازش را بسازد</li>
+
+        <li>همیشه تست‌ها را اجرا کن قبل از کامیت</li>
+        <li>پرامپت بازبینی را <b>شخصی‌سازی</b> کن</li>
+        <li>راهنماهای مدل‌های مختلف را با ابزارهایی مثل Boost هماهنگ کن</li>
+      </ul>
+    </div>
+    <div class="col red">
+      <h4>❌ کارهایی که نباید کرد</h4>
+      <ul>
+        <li>همه پیشنهادهای AI را کورکورانه قبول نکن</li>
+        <li>مرحله <b>بازبینی انسانی</b> را حذف نکن</li>
+        <li>فایل‌های راهنما را برای مدل‌های مختلف هماهنگ نکنی</li>
+        <li>باگ‌های AI را دستی تعمیر کن — بگذار خودش یاد بگیرد و رفع کند</li>
+      </ul>
+    </div>
+  </div>
+
+
+
+  <!-- ===== CREDITS ===== -->
+
+</div>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای فارسی: قانون طلایی (Golden Rule) — مدیریتِ Context</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2129; --panel2:#222c36; --line:#2d3742;
+    --text:#e6edf3; --muted:#9fb0bf; --accent:#4ab3ff; --accent2:#7c5cff;
+    --red:#ff6b6b; --red-bg:#3a2226; --green:#46d18a; --green-bg:#16352a;
+    --amber:#ffc14d; --amber-bg:#3a3018;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Vazirmatn,Tahoma,sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:32px 22px 80px}
+  small{font-family:Vazirmatn,Tahoma,sans-serif}
+  code,.en{font-family:"SF Mono",Consolas,Menlo,monospace; direction:ltr; unicode-bidi:isolate}
+  code{background:var(--panel2); padding:2px 7px; border-radius:6px; color:var(--accent); font-size:.85em}
+
+  .hero{
+    background:linear-gradient(135deg,#1a2230,#241b3a);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+  }
+  .hero h1{margin:0 0 12px; font-size:2em; line-height:1.5}
+  .hero p{color:var(--muted); margin:0}
+
+  h2{
+    font-size:1.5em; margin:46px 0 18px; padding-bottom:10px;
+    border-bottom:2px solid var(--line); display:flex; align-items:center; gap:14px;
+  }
+  .num{
+    flex:none; width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-size:.7em; font-weight:700;
+  }
+  h3{font-size:1.15em; margin:26px 0 10px; color:var(--accent)}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px 24px; margin:18px 0;
+  }
+  .card.intro{border-right:4px solid var(--accent)}
+  .card.key{border-right:4px solid var(--amber); background:var(--panel2)}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  ul,ol{padding-right:22px; margin:10px 0}
+  li{margin:8px 0}
+  .quote{
+    border-right:4px solid var(--accent2); background:rgba(124,92,255,.08);
+    padding:12px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-style:italic; color:#d6c9ff;
+  }
+
+  .figure{
+    background:#10161d; border:1px dashed var(--line); border-radius:14px;
+    padding:24px 18px 16px; margin:22px 0;
+  }
+  .cap{text-align:center; color:var(--muted); font-size:.85em; margin-top:14px}
+  .cap b{color:var(--amber)}
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .node{
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:12px 16px; text-align:center; min-width:120px;
+  }
+  .node b{display:block; font-size:.95em}
+  .node small{display:block; color:var(--muted); direction:ltr; font-size:.78em; margin-top:3px}
+  .node.red{background:var(--red-bg); border-color:var(--red)}
+  .node.red b{color:var(--red)}
+  .node.green{background:var(--green-bg); border-color:var(--green)}
+  .node.green b{color:var(--green)}
+  .node.amber{background:var(--amber-bg); border-color:var(--amber)}
+  .node.amber b{color:var(--amber)}
+  .node.accent{background:rgba(74,179,255,.1); border-color:var(--accent)}
+  .node.accent b{color:var(--accent)}
+  .arrow{color:var(--accent); font-size:1.6em; line-height:1}
+  .arrow.down{transform:rotate(90deg)}
+
+  /* token chips */
+  .tokenline{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0}
+  .tok{
+    background:var(--panel2); border:1px solid var(--accent); border-radius:8px;
+    padding:4px 10px; font-size:.85em; color:var(--accent);
+  }
+  .tok.plus{border-color:var(--line); color:var(--muted)}
+
+  .tree-top{display:flex; justify-content:center}
+  .tree-branches{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+    gap:12px; margin-top:18px;
+  }
+  .connector{height:18px; width:2px; background:var(--line); margin:0 auto}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0}
+  .col{border-radius:12px; padding:16px 18px}
+  .col.bad{background:var(--red-bg); border:1px solid var(--red)}
+  .col.good{background:var(--green-bg); border:1px solid var(--green)}
+  .col h4{margin:0 0 8px; font-size:1em}
+  .col.bad h4{color:var(--red)}
+  .col.good h4{color:var(--green)}
+  .col ul{padding-right:18px}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:.92em; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:11px 14px; text-align:right}
+  th{background:var(--panel2); color:var(--accent)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+  /* CURVE CHART (sweet spot) */
+  .chart{position:relative; height:230px; margin:14px 24px 8px; border-right:2px solid var(--line); border-bottom:2px solid var(--line)}
+  .chart .ylab{position:absolute; right:0; top:-26px; color:var(--muted); font-size:.78em}
+  .chart .xlab{position:absolute; left:0; bottom:-28px; color:var(--muted); font-size:.78em}
+  .curve{position:absolute; inset:0; overflow:visible}
+  .marker{position:absolute; width:14px; height:14px; border-radius:50%; transform:translate(50%,50%)}
+  .marker.red{background:var(--red); box-shadow:0 0 0 4px var(--red-bg)}
+  .marker.green{background:var(--green); box-shadow:0 0 0 5px var(--green-bg)}
+  .mlabel{position:absolute; font-size:.74em; transform:translateX(50%); white-space:nowrap}
+
+  .steps{counter-reset:s; list-style:none; padding:0}
+  .steps li{
+    position:relative; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:14px 60px 14px 18px; margin:12px 0;
+  }
+  .steps li::before{
+    counter-increment:s; content:counter(s);
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-weight:700;
+  }
+  .steps li b{color:var(--accent)}
+
+  .note{
+    background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
+    padding:14px 18px; margin:26px 0; font-size:.9em;
+  }
+  .note b{color:var(--amber)}
+  .pill{display:inline-block; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:3px 10px; margin:3px; font-size:.85em}
+  hr{border:none; border-top:1px solid var(--line); margin:40px 0}
+  @media(max-width:640px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>قانون طلایی<br><small style="font-size:.55em;color:var(--muted)" class="en">The Golden Rule</small></h1>
+    <p>قانونِ طلاییِ کدنویسی با هوش مصنوعی یک جمله است: <b style="color:var(--text)">Context را مدیریت کن</b>. بقیه‌ی این راهنما توضیحِ همین یک جمله است.</p>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card intro">
+    <h3 style="margin-top:0">این درس درباره‌ی چیست؟</h3>
+    <p>
+      منظور از «قانون طلایی»، <b>مدیریتِ Context</b> است؛ یعنی کنترلِ آن اطلاعاتی که به
+      مدلِ هوش مصنوعی می‌دهی، برای جلوگیری از «پوسیدگیِ Context» (<span class="en">context rot</span>).
+    </p>
+    <p>
+      کارِ قدیمیِ ما این بود که همه‌ی کد را خودمان برنامه‌ریزی کنیم و بنویسیم. کارِ <b>جدیدِ</b> ما این
+      است که یک «برنامه‌نویسِ جونیور (کم‌تجربه)» را مدیریت کنیم. کیفیتِ خروجی، دیگر به مهارتِ تایپِ تو
+      بستگی ندارد؛ به کیفیتِ <b>هدایتِ</b> تو بستگی دارد.
+    </p>
+    <div class="quote">«کارایی مدل با افزایشِ طولِ ورودی <b>افت می‌کند</b>.» — <span class="en">"model performance degrades as the input length increases"</span></div>
+  </div>
+
+  <!-- ROADMAP: path preview -->
+  <div class="card" style="border-right:4px solid var(--accent2); background:rgba(124,92,255,.04); overflow-x:auto">
+    <b style="display:block; font-size:1.05em; color:var(--accent2); margin-bottom:18px; text-align:center">پیش‌نمای مسیر (۷ گام تا قانون طلایی)</b>
+    <div class="flow" style="font-size:.82em; flex-wrap:nowrap; justify-content:center">
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>مدلِ ذهنی</b><small>برنامه‌نویس جونیور</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>ماهیتِ LLM</b><small>auto-complete</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>توکن چیست</b><small>تکه‌های متن</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>افتِ کارایی</b><small>بیشتر ≠ بهتر</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>نقطهٔ شیرین</b><small>پنجرهٔ بهینه</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>جریمهٔ گفتگو</b><small>multi-turn</small></div>
+      <span class="arrow" style="font-size:1em; flex:none">←</span>
+      <div class="node" style="min-width:60px; padding:5px 8px; white-space:nowrap"><b>دامِ چرخش</b><small>wrong turn</small></div>
+    </div>
+  </div>
+
+  <!-- THE MENTAL MODEL -->
+  <h2><span class="num">۱</span> مدلِ ذهنی: AI مثل یک برنامه‌نویسِ جونیور است</h2>
+  <p>
+    این برنامه‌نویسِ جونیور باهوش است، ولی <b>مدام اشتباه می‌کند</b>. همیشه انگار تحتِ فشار و کمی گیج
+    است، و هر چیزی را که درباره‌ی کدبیس و اپلیکیشنت به او گفته‌ای <b>فراموش می‌کند</b>. او هیچ حافظه‌ی
+    پایداری از پروژه‌ی تو ندارد و هر بار باید زمینه را برایش تازه کنی.
+  </p>
+  <p>
+    پس وظیفه‌ی تو این است که او را در «مسیرِ درست» هدایت کنی؛ همان مسیری که تو را به موفقیت می‌رساند.
+    تو دیگر فقط «کدنویس» نیستی؛ تو <b>کارگردان</b> و <b>مدیرِ Context</b> هستی.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>شما 🧑‍💻</b><small>director / context manager</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>Contextِ درست و به‌اندازه</b><small>guidance</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>جونیورِ AI</b><small>capable but forgetful</small></div>
+    </div>
+    <div class="cap">تو <b>کارگردانی</b>؛ کیفیتِ خروجی به کیفیتِ هدایتِ تو بستگی دارد</div>
+  </div>
+
+  <!-- LLM = AUTOCOMPLETE -->
+  <h2><span class="num">۲</span> مدلِ زبانی در واقع یک «تکمیلِ خودکارِ» غول‌پیکر است</h2>
+  <p>
+    در ساده‌ترین سطح، مدل‌های زبانی (LLMها) ماشین‌هایی برای <b>تکمیلِ خودکار</b>
+    (<span class="en">auto-complete</span>) هستند — البته موضوع پیچیده‌تر از این حرف‌هاست. تو یک «بخشِ
+    Context» داری، و مدل باید تصمیم بگیرد چه توکن‌هایی (و در موردِ ما، چه تکه‌هایی از کد) در ادامه بیایند.
+  </p>
+  <p>
+    LLM ذهن یا فهمِ انسانی ندارد؛ فقط بر اساسِ متنی که به او می‌دهی، <b>محتمل‌ترین ادامه‌ی متن</b> را
+    حدس می‌زند. پس کیفیتِ جواب، کاملاً به کیفیتِ Context بستگی دارد: ورودیِ آشغال ← خروجیِ آشغال.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>Contextِ ورودی</b><small>input tokens</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>پیش‌بینیِ احتمالاتی</b><small>predict next token</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>تکهٔ کدِ بعدی</b><small>most likely output</small></div>
+    </div>
+    <div class="cap">کیفیتِ ورودی <b>مستقیماً</b> روی خروجی اثر می‌گذارد</div>
+  </div>
+
+  <!-- TOKEN PRIMER -->
+  <h2><span class="num">۳</span> توکن یعنی چه؟</h2>
+  <p>
+    توکن یعنی <b>تکه‌های ریزِ متن</b>. کلمه‌های کوتاه مثل «سلام» یک توکن کامل هستند، ولی
+    کلمه‌های بلند به چند توکن خرد می‌شوند. مدل روی همین تکه‌ها کار می‌کند، نه روی کلمه‌ی کامل.
+  </p>
+  <div class="figure">
+    <div class="tokenline">
+      <span class="tok">«سلام» ≈ ۱ توکن</span>
+      <span class="tok">in</span><span class="tok plus">+</span><span class="tok">form</span><span class="tok plus">+</span><span class="tok">ation</span>
+      <span class="tok">. ، ! ← هرکدام یک توکن</span>
+    </div>
+    <div class="cap">کلمه‌ی بلندی مثل <span class="en">information</span> چند توکن می‌شود؛ حتی علامت‌ها هم توکن‌اند</div>
+  </div>
+  <div class="card key">
+    <p style="margin:0">
+      پس هرچی <b>کد و توضیحات بیشتری</b> به مدل بدهی، یعنی <b>تعداد توکن‌ها</b> و در نتیجه
+      <b>حجم Context</b> بیشتر شده. و در بخش بعد می‌بینیم که Contextِ زیاد چطور کیفیت را پایین
+      می‌آورد.
+    </p>
+  </div>
+
+  <!-- KEY INSIGHT: more context != better -->
+  <h2><span class="num">۴</span> نکتهٔ خلافِ‌انتظار: Contextِ بیشتر ≠ بهتر</h2>
+  <p>
+    شهودِ ما می‌گوید «هرچه اطلاعاتِ بیشتری بدهم، AI بهتر کار می‌کند» — اما این <b>غلط</b> است.
+    مدل‌ها تا یک حدی اطلاعات را خوب پردازش می‌کنند و بعد از آن کیفیت <b>افت</b> می‌کند. ریختنِ حجمِ
+    عظیمی از Context، خروجی را بهتر نمی‌کند؛ بدتر می‌کند.
+  </p>
+  <div class="note">
+    <b>این افت ناگهانی نیست:</b> کم‌کم و تدریجی اتفاق می‌افتد. یعنی هرچه ورودی شلوغ‌تر شود، مدل
+    <b>پله‌پله</b> بدتر تصمیم می‌گیرد — نه اینکه یک‌دفعه از کار بیفتد. به همین خاطر هم معمولاً دیر
+    متوجه‌اش می‌شویم.
+  </div>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ Contextِ صفر</h4>
+      <ul>
+        <li>AI هیچ‌چیز از پروژه نمی‌داند</li>
+        <li>کاملاً حدس می‌زند</li>
+        <li>شکستِ کامل</li>
+      </ul>
+    </div>
+    <div class="col bad">
+      <h4>❌ Contextِ بیش‌ازحد</h4>
+      <ul>
+        <li>توکن‌های بیش‌ازحد = افتِ دقت</li>
+        <li>اطلاعاتِ مهم گم می‌شود</li>
+        <li>توهم (hallucination) بیشتر</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SWEET SPOT CHART -->
+  <h2><span class="num">۵</span> «نقطهٔ شیرین» یعنی چه؟</h2>
+  <p>
+    اگر خیلی کم Context بدهی، AI ناقص کار می‌کند. اگر خیلی زیاد بدهی، گیج می‌شود و گم می‌شود.
+    یه جایی بین این دو هست که AI <b>بهترین</b> کارایی را دارد — به این می‌گوییم <b>«نقطهٔ شیرین»</b>.
+  </p>
+  <p>
+    نقطهٔ شیرین برای هر مدل و هر پروژه فرق می‌کند. باید خودت با آزمون و خطا پیدایش کنی. هدف این است:
+    <b>به‌اندازه</b> Context بدهی، نه کم، نه زیاد.
+  </p>
+  <div class="figure">
+    <svg viewBox="0 0 440 290" style="width:100%; height:auto; display:block; font-family:Vazirmatn,Tahoma,sans-serif" role="img" aria-label="نمودار ناقوسی کیفیت خروجی برحسب طول ورودی">
+      <line x1="402" y1="34" x2="402" y2="224" stroke="#2d3742" stroke-width="2"/>
+      <line x1="56"  y1="224" x2="402" y2="224" stroke="#2d3742" stroke-width="2"/>
+      <path d="M75,208 C140,66 184,54 230,57 C276,60 320,150 385,208 L385,224 L75,224 Z" fill="rgba(74,179,255,.10)"/>
+      <path d="M75,208 C140,66 184,54 230,57 C276,60 320,150 385,208" fill="none" stroke="#4ab3ff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="75"  cy="208" r="6" fill="#ff6b6b" stroke="#3a2226" stroke-width="4"/>
+      <circle cx="230" cy="57"  r="6.5" fill="#46d18a" stroke="#16352a" stroke-width="5"/>
+      <circle cx="385" cy="208" r="6" fill="#ff6b6b" stroke="#3a2226" stroke-width="4"/>
+      <text x="230" y="38"  text-anchor="middle" fill="#46d18a" font-size="15" font-weight="700" direction="rtl">نقطهٔ شیرین 🎯</text>
+      <text x="100" y="184" text-anchor="middle" fill="#ff6b6b" font-size="13" direction="rtl">کمِ Context</text>
+      <text x="350" y="186" text-anchor="middle" fill="#ff6b6b" font-size="13" direction="rtl">Contextِ زیاد</text>
+      <text x="398" y="24"  text-anchor="end"    fill="#9fb0bf" font-size="12.5" direction="rtl">کیفیت ↑</text>
+      <text x="229" y="258" text-anchor="middle" fill="#9fb0bf" font-size="12.5" direction="rtl">حجم Context →</text>
+    </svg>
+    <div class="cap">کم و زیاد هر دو بد است؛ <b>به‌اندازه</b> بهترین است</div>
+  </div>
+
+  <!-- MULTI-TURN PENALTY -->
+  <h2><span class="num">۶</span> جریمهٔ گفتگوهای طولانی (Multi-Turn Penalty)</h2>
+  <p>
+    مدل‌های زبانی در مکالماتِ <b>چندمرحله‌ای</b> (<span class="en">multi-turn</span>) عملکرد پایین‌تری دارند.
+    احتمالا دیدی: «اولش خوب بود، ولی کم‌کم خراب شد.»
+  </p>
+  <p>
+    دلیلش ساده است: هر نوبتِ تازه در <b>همان چت</b> = تاریخچه بزرگتر = اشتباه بیشتر. منظور نوبت‌های پیاپی در یک مکالمه است، نه شروع یک چت جدید.
+  </p>
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node green"><b>نوبت ۱</b><small>clean, accurate</small></div>
+      <span class="arrow down">←</span>
+      <div class="node amber"><b>نوبت ۲ و ۳</b><small>context piling up</small></div>
+      <span class="arrow down">←</span>
+      <div class="node red"><b>نوبت‌های بعدی</b><small>lost & hallucinating ❌</small></div>
+    </div>
+    <div class="cap">هرچه گفتگو طولانی‌تر شود، AI بیشتر «گم» می‌شود</div>
+  </div>
+
+  <!-- WRONG-TURN RECOVERY -->
+  <h2><span class="num">۷</span> دامِ «چرخشِ اشتباه»: ناتوانی در بازگشت</h2>
+  <p>
+    وقتی LLM وسطِ گفتگو یک «چرخشِ اشتباه» (<span class="en">wrong turn</span>) می‌زند، معمولاً دیگر
+    نمی‌تواند به مسیرِ درست برگردد. در این حالت کلِ Contextِ تو ممکن است از نظرِ مدل «خراب/پوسیده»
+    (<span class="en">rotten</span>) شده باشد، به‌شکلی بنیادی که دیگر قابلِ اصلاح نیست.
+  </p>
+  <p>
+    تو فکر می‌کنی هر پیامِ جدید باعثِ یادگیریِ بیشترِ مدل می‌شود — مثلِ انسان که از اشتباهش درس می‌گیرد.
+    اما LLMها این‌طور نیستند: اگر در مسیرِ غلط بیفتند، همان مسیرِ غلط را روی غلط می‌سازند.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node green"><b>مسیر درست</b></div>
+      <span class="arrow">←</span>
+      <div class="node red"><b>یک چرخشِ غلط ❌</b><small>wrong turn</small></div>
+      <span class="arrow">←</span>
+      <div class="node red"><b>گیرافتادن در مسیرِ غلط</b><small>can't self-correct</small></div>
+    </div>
+    <div class="cap"><b>راه‌حلِ عملی:</b> به‌جای «اصرار برای اصلاح»، چتِ تازه باز کن و از نو با Contextِ تمیز شروع کن</div>
+  </div>
+  <div class="note">
+    <b>مخصوصاً در دیباگ (رفعِ باگ) مراقب باش:</b> اگر گفتی «این باگ را درست کن» و اولین راه‌حلِ مدل
+    جواب نداد، همان‌جا یک «چرخشِ اشتباه» رخ داده. اولین تلاشِ ناموفق را یک <b>علامتِ هشدار</b> ببین،
+    نه فقط «یک تلاشِ دیگر». اگر تلاشِ دوم هم در همان چت شکست خورد، به‌جای تلاشِ سوم و چهارم، یک شروعِ
+    تازه با چارچوبِ فکریِ متفاوت بده.
+  </div>
+
+  <!-- CONCEPTUAL SUMMARY -->
+  <h2><span class="num">🗺</span> خلاصهٔ مفهومی</h2>
+  <div class="figure">
+    <div class="tree-top">
+      <div class="node accent" style="min-width:240px"><b>قانون طلایی</b><small>manage context, avoid context rot</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="flow" style="flex-wrap:nowrap; overflow-x:auto; padding:8px 0">
+      <div class="node" style="min-width:90px"><b>۱</b><small>مدلِ ذهنی</small></div>
+      <div class="node" style="min-width:90px"><b>۲</b><small>ماهیتِ LLM</small></div>
+      <div class="node" style="min-width:90px"><b>۳</b><small>توکن چیست</small></div>
+      <div class="node" style="min-width:90px"><b>۴</b><small>افتِ کارایی</small></div>
+      <div class="node" style="min-width:90px"><b>۵</b><small>نقطهٔ شیرین</small></div>
+      <div class="node" style="min-width:90px"><b>۶</b><small>جریمهٔ گفتگو</small></div>
+      <div class="node" style="min-width:90px"><b>۷</b><small>دامِ چرخش</small></div>
+    </div>
+  </div>
+
+  <!-- PRACTICAL RULES -->
+  <h2><span class="num">✓</span> جمع‌بندیِ عملی: چه‌کار کنیم؟</h2>
+  <ol class="steps">
+    <li><b>Context را گزینش کن، نه انبار:</b> فقط همان بخشی از کد و اطلاعاتی را بده که مستقیماً به وظیفه‌ی فعلی مربوط است.</li>
+    <li><b>به نقطهٔ شیرین فکر کن:</b> نه صفر، نه بیش‌ازحد — به‌اندازه. نقطه‌ی افت را با آزمون‌وخطا در پروژه‌ی خودت پیدا کن.</li>
+    <li><b>مکالمه‌های طولانی را زود متوقف کن:</b> وقتی حس کردی کیفیت افت کرده، چتِ تازه باز کن و فقط نتیجه‌ی نهایی و اطلاعاتِ لازم را در آن بریز — نه کلِ تاریخچه.</li>
+    <li><b>وقتی چرخشِ اشتباه رخ داد، بازنشانی کن، نه اصلاح:</b> یک توضیحِ تمیز و خلاصه از مشکل در چتِ تازه، بهتر از ادامه دادن در مسیرِ «خراب‌شده» است.</li>
+    <li><b>برای دیباگ خیلی مراقب باش:</b> اولین تلاشِ ناموفق = هشدار. بعد از دو تلاشِ ناموفق در یک چت، شروعِ تازه بده.</li>
+    <li><b>تو کارگردانی:</b> مثلِ یک جونیور هدایتش کن و مدام زمینه را تازه نگه‌دار.</li>
+  </ol>
+
+  <table>
+    <tr><th>باورِ غلطِ رایج</th><th>واقعیت (قانون طلایی)</th></tr>
+    <tr><td>هرچه Contextِ بیشتر، بهتر</td><td>Contextِ بیش‌ازحد کیفیت را پایین می‌آورد (تدریجی)</td></tr>
+    <tr><td>یک چتِ طولانی را تا آخر ادامه بده</td><td>گفتگوی طولانی AI را گم می‌کند</td></tr>
+    <tr><td>AI خودش اشتباهش را اصلاح می‌کند</td><td>در مسیرِ غلط گیر می‌اُفتد؛ باید از نو شروع کنی</td></tr>
+    <tr><td>AI مثلِ انسان از پیام‌های بعدی یاد می‌گیرد</td><td>این‌طور نیست؛ به‌راحتی در مسیرش گم می‌شود</td></tr>
+  </table>
+
+  <!-- SUMMARY -->
+  <h2><span class="num">★</span> جمع‌بندی</h2>
+  <div class="card">
+    <ul>
+      <li><b>قانون طلایی:</b> مدیریتِ Context برای جلوگیری از <span class="en">context rot</span>.</li>
+      <li><b>ماهیتِ LLM:</b> یک ماشینِ <b>auto-complete</b> بدونِ فهمِ انسانی، که محتمل‌ترین توکنِ بعدی را پیش‌بینی می‌کند.</li>
+      <li><b>افتِ کارایی:</b> با طولانی‌شدنِ ورودی، دقت <b>به‌تدریج کم</b> می‌شود.</li>
+      <li><b>نقطهٔ شیرین:</b> یک پنجرهٔ بهینهٔ Context؛ نه صفر، نه بیش‌ازحد.</li>
+      <li><b>دو دام:</b> گفتگوی طولانی + گیرافتادن در چرخشِ غلط ← راهِ نجات: شروعِ تازه.</li>
+    </ul>
+    <p class="muted" style="margin-bottom:0">
+      دیگر نمی‌توان انتظار داشت مدل‌ها مثلِ انسان از اشتباه‌هاشان یاد بگیرند و دفعه‌ی بعد بهتر شوند؛
+      در حالِ حاضر LLMها این‌طور کار نمی‌کنند و به‌راحتی گم می‌شوند. پس این درس در واقع درباره‌ی همین
+      است: <b>چطور با وجودِ این محدودیت‌ها، اپلیکیشن‌های واقعی بسازیم.</b>
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامه‌ریزی درست. جدی! — تکنیک مصاحبه با Claude برای تدوین طرح دقیق</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --card:#1c2230; --line:#2d3748;
+    --txt:#e6edf3; --muted:#9aa6b2; --accent:#7c5cff; --accent2:#22d3ee;
+    --red:#ef4444; --green:#22c55e; --amber:#f59e0b; --blue:#3b82f6; --pink:#e879f9;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:Vazirmatn,"Noto Sans Arabic","Segoe UI",Tahoma,"DejaVu Sans",sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:1020px; margin:0 auto; padding:24px 20px 80px}
+  code,.mono{font-family:"Fira Code",Consolas,monospace; direction:ltr; unicode-bidi:embed}
+  code{background:#0b0f17; color:var(--accent2); padding:2px 7px; border-radius:6px; font-size:.88em}
+  pre{background:#05080e; border:1px solid var(--line); border-radius:12px; padding:16px;
+    overflow-x:auto; direction:ltr; text-align:left; margin:16px 0}
+  pre code{background:none; color:#cdd9e5; padding:0}
+  .tk-c{color:#8b949e} .tk-k{color:#ff7b72} .tk-s{color:#a5d6ff} .tk-f{color:#d2a8ff} .tk-v{color:#79c0ff}
+
+  .hero{
+    background:linear-gradient(135deg,#1a1530,#101826);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{content:""; position:absolute; left:-60px; top:-60px; width:200px; height:200px;
+    background:radial-gradient(circle,rgba(124,92,255,.35),transparent 70%);}
+  .badge{display:inline-block; background:var(--accent); color:#fff; font-size:.8rem;
+    padding:5px 14px; border-radius:999px; margin-bottom:14px; font-weight:700}
+  .hero h1{margin:.2em 0; font-size:1.9rem; line-height:1.5}
+  .hero .sub{color:var(--muted); margin:8px 0 0; font-size:1rem}
+  .hero .meta{color:var(--muted); font-size:.9rem; display:flex; gap:18px; flex-wrap:wrap; margin-top:12px}
+  .hero .meta span{display:inline-flex; gap:6px; align-items:center}
+
+  .frame{position:relative; border:1px solid var(--line); border-radius:12px;
+    padding:22px 18px 16px; margin:14px 0; background:rgba(255,255,255,.015)}
+  .frame::before{content:attr(data-label); position:absolute; top:-11px; right:16px;
+    background:var(--accent); color:#fff; font-size:.72rem; font-weight:700;
+    padding:2px 12px; border-radius:999px}
+  .frame>*:first-child{margin-top:0}
+  .frame>*:last-child{margin-bottom:0}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:22px 0}
+  .card.tip{border-right:5px solid var(--green)}
+  .card.warn{border-right:5px solid var(--amber)}
+  .card.info{border-right:5px solid var(--blue)}
+  .card.err{border-right:5px solid var(--red)}
+  .card h3{margin-top:0; display:flex; align-items:center; gap:8px}
+
+  h2{font-size:1.5rem; margin-top:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px}
+  h3{font-size:1.2rem; margin-top:28px; color:var(--accent2)}
+  h4{font-size:1.05rem; margin-top:20px; color:var(--muted)}
+
+  .num{flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:var(--accent);
+    color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem}
+
+  .figure{background:#0b0f17; border:1px dashed var(--line); border-radius:14px; padding:26px 18px; margin:22px 0}
+  .cap{color:var(--muted); font-size:.85rem; text-align:center; margin-top:14px}
+  .cap b{color:var(--accent2)}
+
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .arr{color:var(--accent2); font-size:1.6rem; font-weight:800; line-height:1; user-select:none}
+  .arr.d{transform:rotate(90deg); display:block}
+
+  .node{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg2); border:2px solid var(--line); border-radius:12px; padding:12px 18px;
+    min-width:110px; text-align:center; font-weight:700; font-size:.95rem}
+  .node small{font-weight:400; color:var(--muted); direction:rtl; text-align:center; font-size:.75rem; margin-top:3px}
+  .node.purple{border-color:var(--accent); background:rgba(124,92,255,.12)}
+  .node.blue{border-color:var(--blue); background:rgba(59,130,246,.1)}
+  .node.green{border-color:var(--green); background:rgba(34,197,94,.1)}
+  .node.amber{border-color:var(--amber); background:rgba(245,158,11,.1)}
+  .node.red{border-color:var(--red); background:rgba(239,68,68,.1)}
+  .node.pink{border-color:var(--pink); background:rgba(232,121,249,.1)}
+  .node.sm{min-width:80px; padding:8px 14px; font-size:.85rem}
+  .node.lg{min-width:140px; padding:14px 22px}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:12px 14px; text-align:right}
+  th{background:var(--bg2); color:var(--accent2)}
+  tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+  .steps{counter-reset:s; list-style:none; padding:0; margin:0}
+  .steps>li{position:relative; background:rgba(128,128,128,.12); border:1px solid var(--line); border-radius:12px;
+    padding:16px 64px 16px 18px; margin:14px 0}
+  .steps>li::before{counter-increment:s; content:counter(s); position:absolute; right:16px; top:16px;
+    width:34px; height:34px; background:var(--accent2); color:#04222b; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:800}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:680px){.split{grid-template-columns:1fr}}
+  .col{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .col h4{margin:0 0 8px; display:flex; gap:8px; align-items:center}
+  .col ul{margin:8px 0 0; padding-right:18px}
+
+  .command{display:block; background:#0b0f17; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; direction:ltr; text-align:left; font-family:"Fira Code",Consolas,monospace; font-size:.88rem; color:var(--accent2)}
+  .prompt-label{display:block; color:var(--muted); font-size:.78rem; margin-top:8px; margin-bottom:4px; font-family:Vazirmatn,Tahoma,sans-serif; direction:rtl; text-align:right}
+
+  footer{margin-top:60px; text-align:center; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:24px}
+  a{color:var(--accent2)}
+  .tag{display:inline-block; font-size:.75rem; padding:2px 10px; border-radius:999px; margin:2px}
+  .tag.ai{background:rgba(124,92,255,.2); color:var(--accent)}
+  .tag.lv{background:rgba(34,197,94,.15); color:var(--green)}
+  .tag.bg{background:rgba(245,158,11,.15); color:var(--amber)}
+  .tag.wf{background:rgba(59,130,246,.15); color:var(--blue)}
+  .tag.red{background:rgba(239,68,68,.15); color:var(--red)}
+
+  .key-point{display:flex; align-items:flex-start; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:14px 0}
+  .key-point .icon{flex:0 0 auto; font-size:1.5rem; line-height:1.6}
+
+  .quote{background:#0b0f17; border-right:4px solid var(--amber); padding:16px 20px; border-radius:12px; margin:16px 0; font-style:italic; color:var(--amber)}
+
+  .kbd{background:#05080e; border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-family:monospace; direction:ltr}
+
+  svg{max-width:100%; height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>برنامه‌ریزی درست را جدی بگیرید</h1>
+  </header>
+
+  <!-- ====== 1. OVERVIEW ====== -->
+    <h2><span class="num">۱</span>نمای کلی</h2>
+
+  <section class="card info">
+    <h3>📌 این تکنیک چیست؟</h3>
+    <p>
+      یک تکنیک ساده اما قدرتمند معرفی می‌شود:
+      <strong>«مصاحبه با دستیار AI قبل از شروع کدنویسی»</strong>.
+      ایده این است: به جای اینکه بگذاریم AI جاهای خالی را خودش حدس بزند،
+      اول از آن می‌خواهیم نقش یک تحلیلگر را بازی کند و با پرسیدن سؤال‌های هدفمند،
+      نیازمندی‌ها و جزئیات پروژه را از ما استخراج کند. سپس بر اساس پاسخ‌ها،
+      یک <strong>طرح جامع و دقیق</strong> ارائه دهد.
+    </p>
+
+    <div class="quote">
+      «بدون این مرحله مصاحبه، AI جای خالی را با حدس‌های خود پر می‌کند.
+      اگر در بازبینی طرح‌ها دقیق نباشید، ممکن است کلی کار انجام شود و بعد
+      تازه بفهمید که از نتیجه راضی نیستید.»
+    </div>
+  </section>
+
+  <!-- ====== 2. WHY IT MATTERS ====== -->
+  <h2><span class="num">۲</span>چرا این تکنیک حیاتی است؟</h2>
+
+  <div class="split">
+    <div class="col" style="border-right:4px solid var(--amber)">
+      <h4>مشکل: بدون مصاحبه</h4>
+      <ul>
+        <li>AI <strong>حدس می‌زند</strong> و جای خالی را خودش پر می‌کند</li>
+        <li>طرح سطحی و ناقص از آب درمی‌آید</li>
+        <li>باید دائماً اطلاعات را اصلاح کنید</li>
+        <li>ریسک بالای <strong>اتلاف وقت و منابع</strong></li>
+      </ul>
+    </div>
+    <div class="col" style="border-right:4px solid var(--green)">
+      <h4>راه‌حل: با مصاحبه</h4>
+      <ul>
+        <li>AI <strong>سؤال‌های هوشمندانه</strong> می‌پرسد</li>
+        <li>طرح نهایی <strong>عمیق و کامل</strong> است</li>
+        <li>نیازمندی‌ها <strong>شفاف و مستند</strong> می‌شوند</li>
+        <li>طرح نهایی <strong>به‌مراتب دقیق‌تر</strong> و کامل‌تر</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====== 3. PROCESS FLOWCHART ====== -->
+  <h2><span class="num">۳</span>نقشه راه مصاحبه با Claude</h2>
+
+  <div class="figure" style="text-align:center;overflow-x:auto">
+    <svg viewBox="0 0 650 450" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#22d3ee"/>
+        </marker>
+        <filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/></filter>
+      </defs>
+
+      <g transform="translate(145,0)"><!-- گام ۱ -->
+      <circle cx="30" cy="32" r="14" fill="#7c5cff"/>
+      <text x="30" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">۱</text>
+      <rect x="60" y="8" width="290" height="48" rx="10" fill="#1c2230" stroke="#22d3ee" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="30" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">ارائه کد موجود</text>
+      <text x="205" y="47" text-anchor="middle" fill="#9aa6b2" font-size="10">نمایش دایرکتوری به Claude</text>
+      <line x1="205" y1="56" x2="205" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- گام ۲ -->
+      <circle cx="30" cy="100" r="14" fill="#f59e0b"/>
+      <text x="30" y="105" text-anchor="middle" fill="#1c1400" font-size="12" font-weight="800">۲</text>
+      <rect x="60" y="76" width="290" height="48" rx="10" fill="#1a1530" stroke="#f59e0b" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="98" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">درخواست مصاحبه</text>
+      <text x="205" y="115" text-anchor="middle" fill="#9aa6b2" font-size="10">دستور: از AskUserQuestion استفاده کن</text>
+      <line x1="205" y1="124" x2="205" y2="144" stroke="#22d3ee" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- گام ۳ -->
+      <circle cx="30" cy="168" r="14" fill="#22c55e"/>
+      <text x="30" y="173" text-anchor="middle" fill="#04222b" font-size="12" font-weight="800">۳</text>
+      <rect x="60" y="144" width="290" height="48" rx="10" fill="#1c2230" stroke="#22c55e" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="166" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="700">پاسخ به سؤال‌ها</text>
+      <text x="205" y="183" text-anchor="middle" fill="#9aa6b2" font-size="10">تکمیل نیازمندی‌ها</text>
+      <line x1="205" y1="192" x2="205" y2="212" stroke="#22d3ee" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- گام ۴ -->
+      <circle cx="30" cy="236" r="14" fill="#22d3ee"/>
+      <text x="30" y="241" text-anchor="middle" fill="#04222b" font-size="12" font-weight="800">۴</text>
+      <rect x="60" y="212" width="290" height="48" rx="10" fill="#1a1530" stroke="#22d3ee" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="234" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">تدوین طرح جامع</text>
+      <text x="205" y="251" text-anchor="middle" fill="#9aa6b2" font-size="10">ساخت Plan کامل و دقیق</text>
+
+      <!-- مسیر بازگشت از ۴ به ۳ -->
+      <path d="M 350 236 L 410 236 L 410 168 L 357 168" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="6,3" marker-end="url(#a)"/>
+      <text x="415" y="207" fill="#f59e0b" font-size="10" font-weight="700">سؤال‌های بیشتر؟</text>
+
+      <line x1="205" y1="260" x2="205" y2="298" stroke="#22d3ee" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- گام ۵ -->
+      <circle cx="30" cy="322" r="14" fill="#7c5cff"/>
+      <text x="30" y="327" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">۵</text>
+      <rect x="60" y="298" width="290" height="48" rx="10" fill="#1c2230" stroke="#22c55e" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="320" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="700">بررسی و تأیید طرح</text>
+      <text x="205" y="337" text-anchor="middle" fill="#9aa6b2" font-size="10">مطمئن شوید همه چیز درست است</text>
+      <line x1="205" y1="346" x2="205" y2="366" stroke="#22d3ee" stroke-width="2" marker-end="url(#a)"/>
+
+      <!-- گام ۶ -->
+      <circle cx="30" cy="390" r="14" fill="#22c55e"/>
+      <text x="30" y="395" text-anchor="middle" fill="#04222b" font-size="12" font-weight="800">۶</text>
+      <rect x="60" y="366" width="290" height="48" rx="10" fill="#0a2e1a" stroke="#22c55e" stroke-width="2" filter="url(#s)"/>
+      <text x="205" y="388" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="700">شروع پیاده‌سازی</text>
+      <text x="205" y="405" text-anchor="middle" fill="#9aa6b2" font-size="10">اجرای طرح با AI</text>
+    </g></svg>
+    <div class="cap">نمودار ۱: فرآیند گام‌به‌گام مصاحبه با Claude برای تدوین طرح</div>
+  </div>
+
+  <!-- ====== 4. STEP BY STEP GUIDE ====== -->
+  <h2><span class="num">۴</span>راهنمای گام‌به‌گام</h2>
+
+  <ol class="steps">
+
+    <li>
+      <strong>پروژه یا دایرکتوری را به Claude نشان دهید</strong>
+      <p>مدرس ترمینال را باز می‌کند، Claude را اجرا می‌کند و پرامپت زیر را می‌نویسد. توجه کنید که همه چیز در قالب یک دستور واحد به Claude داده می‌شود: هم معرفی پروژه، هم درخواست بررسی کد، و هم درخواست مصاحبه:</p>
+      <div class="frame" data-label="پرامپت">
+        <pre><code>have a look at my video pipeline.
+This handles the process of preparing and uploading all new course episodes,
+but now I want a dashboard so that I can visualize the progress.
+So I want you to take a look at that directory, review how it works,
+and then I want you to interview me using the AskUserQuestion to make a plan.</code></pre>
+      </div>
+      <div class="card info">
+        <h3>معنی پرامپت</h3>
+        <p>«پروژه‌ای دارم که وظیفه آماده‌سازی و آپلود قسمت‌های جدید دوره را انجام می‌دهد. حالا می‌خواهم برای آن یک داشبورد طراحی کنم تا بتوانم روند پیشرفت را ببینم. به‌جای اینکه مستقیماً از Claude بخواهم داشبورد را بسازد، ابتدا از آن می‌خواهم پوشه پروژه را بررسی کند، نحوه کار سیستم را بفهمد و سپس با استفاده از ابزار Ask User Question از من سؤال بپرسد تا نیازها و جزئیات پروژه را دقیق استخراج کند.»</p>
+        <p style="margin-top:8px;">نکته مهم: در این پرامپت، سه بخش مجزا در یک دستور واحد آمده: <strong>(۱)</strong> معرفی پروژه و کد موجود، <strong>(۲)</strong> توضیح هدف و فیچر جدید، <strong>(۳)</strong> درخواست صریح مصاحبه با AskUserQuestion.</p>
+      </div>
+    </li>
+
+    <li>
+      <strong>به طور صریح درخواست مصاحبه کنید</strong>
+      <p>کلید اصلی: به Claude بگویید از ابزار <span class="tag wf">AskUserQuestion</span> استفاده کند. این کار باعث می‌شود AI به جای حدس زدن، سؤال‌های هدفمند بپرسد. گاهی Claude خودش قبل از شروع کار سؤال می‌پرسد، اما این بار می‌خواهیم صریحاً به آن بگوییم که ابتدا از ما سؤال بپرسد و بعد برنامه طراحی کند.</p>
+      <div class="key-point">
+        <div class="icon">🔑</div>
+        <div><strong>نکته کلیدی:</strong> حتماً از کلیدهای <span class="tag bg">Shift + Tab</span> برای تأیید حالت Plan Mode استفاده کنید تا Claude بداند در حالت برنامه‌ریزی کار می‌کند، نه اجرا.</div>
+      </div>
+    </li>
+
+    <li>
+      <strong>Claude کد موجود را اسکن می‌کند</strong>
+      <p>AI ابتدا ساختار دایرکتوری، کلاس‌ها و فایل‌های موجود را بررسی می‌کند تا درک درستی از پروژه به دست آورد. در این مثال، Claude در مدت کوتاهی کل پروژه را اسکن کرد و نحوه کار Pipeline را فهمید و آماده ادامه کار شد.</p>
+      <div class="card info">
+        <h3>مثال از اسکن پروژه</h3>
+        <p>پروژه جفری شامل یک اینترفیس مشترک به نام WorkerBee و مجموعه‌ای از کلاس‌های مستقل است که هر کدام آن را پیاده‌سازی می‌کنند و فقط یک وظیفه مشخص بر عهده دارند:</p>
+        <pre><code>WorkerBee (Interface)
+├── UploadToS3
+├── OptimizeAudio
+├── TranscodeVideo
+├── MoveToVimeo
+├── CreateTranscript
+├── AIEdit
+├── Reset
+└── Upload</code></pre>
+        <p>بعضی فایل‌ها را در <strong>Amazon S3</strong> آپلود می‌کنند، بعضی صدا را بهینه می‌کنند، بعضی فرمت ویدیو را تبدیل می‌کنند، بعضی ویدیو را به <strong>Vimeo</strong> منتقل می‌کنند و بعضی متن گفتار (Transcript) را تولید می‌کنند. فرایند انتشار یک ویدیو از چندین مرحله تشکیل شده است: ویرایش، انجام وظایف با هوش مصنوعی، بازنشانی وضعیت، تبدیل فرمت ویدیو و آپلود نهایی. هر کلاس فقط یک وظیفه مشخص را انجام می‌دهد.</p>
+        <p>هدف: <strong>داشبوردی برای نمایش و پیگیری پیشرفت</strong> این خط پردازش (Pipeline).</p>
+      </div>
+    </li>
+
+    <li>
+      <strong>به سؤال‌های مصاحبه پاسخ دهید</strong>
+      <p>Claude شروع به پرسیدن سؤال‌های هدفمند می‌کند. هر سؤال معمولاً چند گزینه از پیش‌تعریف‌شده دارد و شما می‌توانید مناسب‌ترین گزینه را انتخاب کنید. در ادامه سؤال‌های واقعی از ویدیو را می‌بینید:</p>
+
+      <table>
+        <thead>
+          <tr><th>#</th><th>سؤال اصلی Claude (به انگلیسی)</th><th>سؤال Claude (به فارسی)</th><th>پاسخ جفری</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>۱</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">What's the primary view? A series-level overview showing all pending series and their overall progress, or a detailed episode-by-episode view?</code></td><td>نمای اصلی داشبورد چه باشد؟ یک نمای کلی در سطح دوره‌ها که همه دوره‌های در حال انجام و پیشرفت کلی آن‌ها را نشان دهد، یا یک نمای دقیق و قسمت‌به‌قسمت؟</td><td><strong>Both views</strong> — هر دو نما (هم نمای کلی دوره‌ها، هم نمای قسمت‌به‌قسمت)</td></tr>
+          <tr><td>۲</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">Should the dashboard update automatically, or require a manual refresh?</code></td><td>داشبورد به‌صورت خودکار به‌روزرسانی شود، یا برای تازه‌سازی به اقدام دستی نیاز داشته باشد؟</td><td><strong>به‌روزرسانی خودکار</strong> — همراه با بارگذاری تدریجی (Deferred Props) داده‌های سنگین پس از باز شدن صفحه</td></tr>
+          <tr><td>۳</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">Do you want to take action from the dashboard, or just view status?</code></td><td>می‌خواهید از داخل داشبورد اقدام هم انجام دهید، یا فقط وضعیت را مشاهده کنید؟</td><td><strong>Full Control</strong> — کنترل کامل؛ امکان انجام عملیات از داشبورد، مثلاً علامت‌گذاری یک قسمت به‌عنوان رایگان</td></tr>
+          <tr><td>۴</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">Where should this dashboard live?</code></td><td>این داشبورد در کجای برنامه قرار بگیرد؟</td><td><strong>Standalone Page</strong> — یک صفحه مستقل در مسیر <span class="tag wf">admin/pipeline</span></td></tr>
+        </tbody>
+      </table>
+
+      <p>نکته جالب اینجاست که Claude برای هر سؤال چند گزینه از پیش‌تعریف‌شده ارائه می‌دهد. در این مثال:</p>
+      <ul>
+        <li>سؤال اول درباره نوع نمایش: جفری <strong>Both views</strong> (هر دو نما — نمایش کلی و جزئی) را انتخاب کرد.</li>
+        <li>سؤال دوم درباره نحوه به‌روزرسانی: <strong>به‌روزرسانی خودکار</strong> را انتخاب کرد، همراه با بارگذاری تدریجی (Deferred Props) داده‌های سنگین برای بهبود سرعت بارگذاری اولیه صفحه.</li>
+        <li>سؤال سوم درباره تعامل‌پذیری: <strong>Full Control</strong> (کنترل کامل) را انتخاب کرد تا بتواند مستقیماً از داشبورد عملیاتی مثل علامت‌گذاری ویدیو به‌عنوان رایگان انجام دهد. این تغییر مستقیماً در دیتابیس ذخیره می‌شود.</li>
+        <li>سؤال چهارم درباره مکان داشبورد: گزینه <strong>Standalone Page</strong> در مسیر <span class="tag wf">admin/pipeline</span> را انتخاب کرد.</li>
+      </ul>
+
+      <h3>نیازمندی‌های تکمیلی</h3>
+      <p>پس از چهار سؤال اصلی، گفتگو ادامه پیدا می‌کند تا نیازمندی‌های بیشتری شفاف شوند. Claude برای کامل‌تر شدن نیازمندی‌ها، سؤال دیگری درباره نحوه نمایش مراحل Pipeline برای هر قسمت از ویدیو مطرح می‌کند. سپس مدرس چند سؤال نهایی دیگر را به مصاحبه اضافه می‌کند تا طراحی داشبورد کامل‌تر شود:</p>
+
+      <table>
+        <thead>
+          <tr><th>#</th><th>سؤال (به انگلیسی)</th><th>نیازمندی (به فارسی)</th><th>تصمیم گرفته‌شده</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>۵</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">How should the pipeline stages be displayed for each episode?</code></td><td>مراحل خط پردازش برای هر قسمت چگونه نمایش داده شوند؟</td><td>نوار پیشرفت (Progress Bar)</td></tr>
+          <tr><td>۶</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">What actions should be available from the dashboard?</code></td><td>چه اقداماتی از داشبورد قابل انجام باشد؟</td><td>همه موارد: Reset, Retry, Edit Metadata</td></tr>
+          <tr><td>۷</td><td style="text-align:left;direction:ltr"><code style="font-size:.75rem">Should completed/historical series also be shown, or only active ones?</code></td><td>آیا دوره‌های کامل‌شده و تاریخی هم نمایش داده شوند یا فقط دوره‌های فعال؟</td><td>فقط تاریخچه اخیر (Recent History)</td></tr>
+        </tbody>
+      </table>
+
+      <p>پس از پاسخ به همه سؤال‌ها، پاسخ‌ها برای Claude ارسال می‌شوند تا بر اساس آن‌ها یک برنامه (Plan) دقیق برای پیاده‌سازی تهیه کند. مدرس دوباره تأکید می‌کند که این مرحله پرسش و پاسخ بسیار مهم است و نباید نادیده گرفته شود.</p>
+    </li>
+
+    <li>
+      <strong>طرح نهایی را بررسی و تأیید کنید</strong>
+      <p>بعد از پاسخ‌دهی، Claude یک طرح جامع و عمیق بر اساس پاسخ‌های شما تولید می‌کند. حتماً آن را موشکافانه بررسی کنید.</p>
+      <div class="key-point">
+        <div class="icon">⚠️</div>
+        <div><strong>هشدار:</strong> اگر مرحله مصاحبه حذف شود، AI جای خالی را با حدس پر می‌کند و به‌جای کاربر تصمیم می‌گیرد. اگر هم طرح نهایی با دقت بررسی نشود، ممکن است AI کلی کار انجام دهد اما در پایان متوجه شوید نتیجه با انتظارات شما همخوانی ندارد و نیاز به بازنویسی پیدا کند. این بزرگترین اشتباه در کار با AI است.</div>
+      </div>
+    </li>
+
+    <li>
+      <strong>شروع پیاده‌سازی</strong>
+      <p>پس از تأیید طرح، می‌توانید فرآیند پیاده‌سازی را شروع کنید. حالا AI دقیقاً می‌داند چه می‌خواهید.</p>
+      <div class="card tip">
+        <h3>نتیجه نهایی</h3>
+        <p>طرح نهایی <strong>به‌مراتب عمیق‌تر و پخته‌تر</strong> از حالتی است که AI بدون مصاحبه مستقیماً سراغ کدنویسی برود. این تکنیک مخصوصاً برای <strong>فیچرهایی که هنوز کامل در ذهن شما جا نیفتاده‌اند</strong> بسیار مفید است. نتیجه مصاحبه با هوش مصنوعی، طراحی نهایی دقیق‌تر، عمیق‌تر و فکرشده‌تر خواهد بود.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <!-- ====== 5. REAL EXAMPLE DEEP DIVE ====== -->
+  <h2><span class="num">۵</span>مثال واقعی: Video Pipeline Dashboard</h2>
+
+  <h3>معماری موجود (قبل از تغییر)</h3>
+
+  <div class="card info">
+    <h3>💡 این پروژه دقیقاً چیست؟ (طبق ویدیو)</h3>
+    <p>
+      پروژه شامل یک <strong>اینترفیس مشترک</strong> به نام <code>WorkerBee</code> و مجموعه‌ای از
+      <strong>کلاس‌های مستقل</strong> است که همگی آن را <strong>پیاده‌سازی می‌کنند</strong> و
+      <strong>هر کدام فقط یک وظیفه مشخص</strong> را بر عهده دارند: بعضی فایل‌ها را در
+      <strong>Amazon S3</strong> آپلود می‌کنند، بعضی صدا را بهینه می‌کنند، بعضی فرمت ویدیو را
+      تبدیل می‌کنند، بعضی ویدیو را به <strong>Vimeo</strong> منتقل می‌کنند و بعضی متن گفتار
+      (Transcript) را تولید می‌کنند.
+    </p>
+    <p style="margin-top:8px;">
+      فرایند انتشار یک ویدیو از چند مرحله تشکیل شده است؛ مانند ویرایش، انجام برخی وظایف با هوش مصنوعی،
+      بازنشانی وضعیت، تبدیل فرمت ویدیو و آپلود. جفری هر یک از این مراحل را به یک «کلاس WorkerBee»
+      تشبیه می‌کند؛ یعنی <strong>هر کلاس فقط یک کار انجام می‌دهد</strong>.
+    </p>
+    <p style="margin-top:8px;">
+      <strong>نکتهٔ فنی:</strong> <code>WorkerBee</code> خودش یک کلاس با این متدها نیست، بلکه یک
+      <strong>اینترفیس (قرارداد)</strong> مشترک است و هر کلاس بالا آن را پیاده‌سازی می‌کند —
+      دقیقاً همان اصل تک‌مسئولیتی (SRP).
+    </p>
+  </div>
+
+  <div class="figure" style="text-align:center;overflow-x:auto">
+    <svg viewBox="0 0 540 590" xmlns="http://www.w3.org/2000/svg">
+      <!-- اینترفیس (قرارداد) -->
+      <rect x="60" y="16" width="180" height="56" rx="10" fill="#1a1530" stroke="#22d3ee" stroke-width="2"/>
+      <text x="150" y="42" text-anchor="middle" fill="#22d3ee" font-size="15" font-weight="800">WorkerBee</text>
+      <text x="150" y="60" text-anchor="middle" fill="#9aa6b2" font-size="10" direction="ltr" style="unicode-bidi:bidi-override">interface : handle()</text>
+
+      <!-- ستون فقرات درخت -->
+      <line x1="150" y1="72" x2="150" y2="544" stroke="#2d3748" stroke-width="2"/>
+
+      <!-- پیاده‌سازی‌ها: هر کلاس فقط یک وظیفه -->
+      <line x1="150" y1="124" x2="200" y2="124" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="100" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="120" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">UploadToS3</text>
+      <text x="350" y="138" text-anchor="middle" fill="#9aa6b2" font-size="11">آپلود به S3</text>
+
+      <line x1="150" y1="184" x2="200" y2="184" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="160" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="180" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">OptimizeAudio</text>
+      <text x="350" y="198" text-anchor="middle" fill="#9aa6b2" font-size="11">بهینه‌سازی صدا</text>
+
+      <line x1="150" y1="244" x2="200" y2="244" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="220" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="240" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">TranscodeVideo</text>
+      <text x="350" y="258" text-anchor="middle" fill="#9aa6b2" font-size="11">تبدیل فرمت ویدیو</text>
+
+      <line x1="150" y1="304" x2="200" y2="304" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="280" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="300" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">MoveToVimeo</text>
+      <text x="350" y="318" text-anchor="middle" fill="#9aa6b2" font-size="11">انتقال به Vimeo</text>
+
+      <line x1="150" y1="364" x2="200" y2="364" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="340" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="360" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">CreateTranscript</text>
+      <text x="350" y="378" text-anchor="middle" fill="#9aa6b2" font-size="11">تولید متن گفتار</text>
+
+      <line x1="150" y1="424" x2="200" y2="424" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="400" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="420" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">AIEdit</text>
+      <text x="350" y="438" text-anchor="middle" fill="#9aa6b2" font-size="11">ویرایش با هوش مصنوعی</text>
+
+      <line x1="150" y1="484" x2="200" y2="484" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="460" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="480" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">Reset</text>
+      <text x="350" y="498" text-anchor="middle" fill="#9aa6b2" font-size="11">بازنشانی وضعیت</text>
+
+      <line x1="150" y1="544" x2="200" y2="544" stroke="#2d3748" stroke-width="2"/>
+      <rect x="200" y="520" width="300" height="48" rx="8" fill="#0d1117" stroke="#2d3748" stroke-width="1"/>
+      <text x="350" y="540" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="600">Upload</text>
+      <text x="350" y="558" text-anchor="middle" fill="#9aa6b2" font-size="11">آپلود نهایی</text>
+    </svg>
+    <div class="cap">نمودار ۲: <b>WorkerBee یک اینترفیس است</b> و هر کلاس آن را پیاده‌سازی می‌کند؛ هر کلاس فقط یک وظیفه دارد (اصل SRP)</div>
+  </div>
+
+  <div class="card info">
+    <h3>🔗 این مراحل چه ربطی به داشبورد دارند؟</h3>
+    <p>
+      یک اشتباه رایج این است که فکر کنیم هر کلاس <code>WorkerBee</code> یک <strong>ردیف داشبورد</strong> است.
+      این‌طور نیست. رابطه دقیقاً برعکس است:
+    </p>
+    <ul style="padding-right:20px; margin:8px 0">
+      <li>کلاس‌های <code>WorkerBee</code> = <strong>مراحل (Stages)</strong> خط پردازش‌اند، نه ردیف داشبورد.</li>
+      <li>آیتم‌های داشبورد (ردیف‌ها) = <strong>قسمت‌ها و سری‌ها (ویدیوها)</strong> هستند.</li>
+      <li><strong>نوار پیشرفتِ هر قسمت</strong> = این‌که از میان این ~۸ مرحله، چند تا کامل شده است.</li>
+    </ul>
+    <p style="margin-top:8px;">به بیان ساده: هر ویدیو در طول عمرش از این مراحل عبور می‌کند و نوار پیشرفت نشان می‌دهد تا کجا رسیده است. یک نمونه:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>قسمت</th><th>UploadToS3</th><th>Transcode</th><th>Optimize</th><th>Transcript</th><th>…</th><th>پیشرفت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>قسمت ۱</td><td>✅</td><td>✅</td><td>✅</td><td>⏳</td><td>…</td><td><strong>۶۰٪</strong></td></tr>
+        <tr><td>قسمت ۲</td><td>✅</td><td>⏳</td><td>⬜</td><td>⬜</td><td>…</td><td><strong>۲۰٪</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--muted); font-size:.85rem;">(مقادیر بالا صرفاً نمونه‌اند.)</p>
+
+    <p style="margin-top:8px;">
+      همین موضوع در مصاحبهٔ بخش ۴ هم آمده است — سؤال ۵: «مراحل خط پردازش برای هر قسمت چگونه نمایش داده شوند؟»
+      و پاسخ: <strong>نوار پیشرفت (Progress Bar)</strong>. یعنی برای هر قسمت یک نوار که می‌گوید از این مراحل چند تا کامل شده.
+    </p>
+  </div>
+
+  <h3>هدف: ساختن داشبورد مدیریتی</h3>
+  <p>هدفی که جفری دنبال می‌کند این است: یک <strong>داشبورد برای دیدن و پیگیری پیشرفت</strong> این خط پردازش (Pipeline). جزئیات ظاهری این داشبورد در مرحلهٔ مصاحبه (بخش ۴) مشخص می‌شود.</p>
+
+  <!-- ====== 6. TEMPLATE PROMPT ====== -->
+  <h2><span class="num">۶</span>پرامپت آماده (Template)</h2>
+
+  <p>از این الگوی عمومی بر اساس پرامپت واقعی جفری استفاده کنید. ساختار کلی همان است: معرفی پروژه + درخواست بررسی + درخواست مصاحبه، همه در یک دستور:</p>
+
+  <pre><code><span class="tk-c"># الگوی عمومی برای مصاحبه با Claude</span>
+
+Take a look at my <span class="tk-s">[نام دایرکتوری/پروژه]</span>.
+This handles <span class="tk-s">[توضیح مختصر پروژه]</span>.
+But now I want <span class="tk-s">[نام فیچر جدید]</span> so that I can <span class="tk-s">[هدف]</span>.
+So I want you to take a look at that directory, review how it works,
+and then I want you to interview me using the <span class="tk-f">AskUserQuestion</span> to make a plan.
+
+<span class="tk-c"># (Shift + Tab را برای Plan Mode بزنید)</span></code></pre>
+
+  <p>برخلاف پرامپت‌های ساده که فقط می‌گویند «این کار را بکن»، این پرامپت سه بخش مجزا دارد: <strong>(۱) معرفی پروژه و کد موجود</strong>، <strong>(۲) توضیح هدف و فیچر جدید</strong>، <strong>(۳) درخواست صریح مصاحبه با AskUserQuestion</strong>.</p>
+
+  <!-- ====== 7. COMPARISON TABLE ====== -->
+  <h2><span class="num">۷</span>مقایسه: با و بدون مصاحبه</h2>
+
+  <table>
+    <thead>
+      <tr><th>معیار</th><th>بدون مصاحبه</th><th>با مصاحبه</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>عمق طرح</td><td>سطحی و کلی</td><td>عمیق و جزئی‌نگر</td></tr>
+      <tr><td>نیازمندی‌ها</td><td>AI حدس می‌زند</td><td>شما تعیین می‌کنید</td></tr>
+      <tr><td>ریسک دوباره‌کاری</td><td>بالا</td><td>پایین</td></tr>
+      <tr><td>زمان صرف‌شده</td><td>زیاد (رفع اشکال)</td><td>متوسط (مصاحبه)</td></tr>
+      <tr><td>شفافیت</td><td>پایین</td><td>بالا</td></tr>
+      <tr><td>کنترل روی خروجی</td><td>کم</td><td>کامل</td></tr>
+      <tr><td>مناسب برای</td><td>تسک‌های ساده و مشخص</td><td>فیچرهای پیچیده و جدید</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ====== 8. KEY TAKEAWAYS ====== -->
+  <h2><span class="num">۸</span>نکات کلیدی و جمع‌بندی</h2>
+
+  <p>
+    چرا مصاحبه برنامه را بهتر می‌کند؟ وقتی شما به سؤال‌ها جواب می‌دهید، Claude دقیقاً می‌فهمد چه می‌خواهید و یک برنامه درست می‌سازد. اما اگر این سؤال‌ها پرسیده نشوند، هوش مصنوعی خودش حدس می‌زند و به‌جای شما تصمیم می‌گیرد. حتی اگر برنامه ساخته شود ولی آن را با دقت نخوانید، ممکن است کلی کار انجام شود و در آخر ببینید نتیجه آن چیزی نیست که می‌خواستید و باید از نو نوشته شود. برای همین جفری می‌گوید: <strong>«برنامه‌ریزی درست رو جدی بگیرید»</strong>
+  </p>
+  <p>
+    این روش مخصوصاً وقتی به درد می‌خورد که می‌خواهید یک ویژگی جدید بسازید، ولی هنوز جزئیات آن را کامل نمی‌دانید. در این حالت اگر اول بگذارید هوش مصنوعی با چند سؤال ساده نیازهای شما را روشن کند، نتیجه نهایی خیلی دقیق‌تر و پخته‌تر می‌شود. بعد می‌توانید با خیال راحت کدنویسی را شروع کنید.
+  </p>
+
+  <div class="key-point">
+    <div class="icon">🎯</div>
+    <div><strong>قانون طلایی:</strong> هیچ‌گاه اجازه ندهید AI قبل از فهمیدن کامل نیازمندی‌ها شروع به کدنویسی کند. اول مصاحبه کنید، بعد کدنویسی!</div>
+  </div>
+
+  <div class="key-point">
+    <div class="icon">💡</div>
+    <div><strong>کی از این تکنیک استفاده کنیم؟</strong> وقتی فیچر جدیدی در ذهن شما کاملاً جا نیفتاده، وقتی نیازمند یک نقشه راه هستید، یا وقتی پروژه پیچیده است.</div>
+  </div>
+
+  <div class="key-point">
+    <div class="icon">⚠️</div>
+    <div><strong>اشتباه رایج:</strong> نخواندن طرح نهایی و اعتماد کورکورانه. همیشه طرح را موشکافانه بررسی کنید. جفری می‌گوید: «این خیلی مهمه. جدی!»</div>
+  </div>
+
+  <div class="card warn" style="margin-top:24px">
+    <h3>خلاصه نهایی</h3>
+    <ol>
+      <li>پروژه را به Claude نشان دهید</li>
+      <li>به صراحت بخواهید از ابزار <strong>AskUserQuestion</strong> استفاده کند</li>
+      <li>با <span class="tag bg">Shift + Tab</span> به Plan Mode بروید</li>
+      <li>به تمام سؤال‌ها با دقت پاسخ دهید</li>
+      <li>طرح تولیدشده را <strong>موشکافانه</strong> بررسی کنید</li>
+      <li>فقط بعد از تأیید، اجازه کدنویسی بدهید</li>
+    </ol>
+  </div>
+
+  <div class="quote">
+    «این تکنیک خیلی جالب است. اگر از Claude استفاده می‌کنید و در حال برنامه‌ریزی یک فیچر جدید هستید، 
+    می‌توانید از آن بخواهید با شما مصاحبه کند تا یک طرح کامل بسازد. شرط می‌بندم اگر این کار را بکنید، 
+    نتایج بسیار بهتری می‌گیرید.»
+  </div>
+
+  <!-- ====== 9. CONCEPT MAP ====== -->
+  <h2><span class="num">۹</span>نقشه مفهومی کلی</h2>
+
+  <p>این نمودار کل روند را با یک مثال روزمره و به زبان ساده نشان می‌دهد — از لحظه‌ای که می‌گویید چه می‌خواهید تا وقتی کار شروع می‌شود:</p>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node green">۱. شما می‌گویید چه می‌خواهید<small>مثلاً: «یک داشبورد می‌خواهم»</small></div>
+      <div class="arr">▼</div>
+      <div class="node purple">۲. Claude از شما سؤال می‌پرسد<small>«دقیقاً چه شکلی باشد؟»</small></div>
+      <div class="arr">▼</div>
+      <div class="node blue">۳. شما جواب می‌دهید<small>از بین گزینه‌ها انتخاب می‌کنید</small></div>
+      <div class="arr">▼</div>
+      <div class="node amber">۴. Claude نقشه می‌کشد<small>یک برنامه کامل آماده می‌کند</small></div>
+      <div class="arr">▼</div>
+      <div class="node pink">۵. شما نقشه را می‌خوانید<small>چک می‌کنید همه‌چیز درست باشد</small></div>
+      <div class="arr">▼</div>
+      <div class="node green">۶. کار شروع می‌شود<small>حالا Claude کد را می‌نویسد</small></div>
+    </div>
+    <div class="cap">نمودار ۳: <b>روند به زبان ساده</b> — اول حرف می‌زنید، بعد Claude سؤال می‌پرسد، آخر کار شروع می‌شود</div>
+  </div>
+
+
+</div>
+</body>
+</html>

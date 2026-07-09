@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای فارسی: نکات پرامپت‌نویسی (Prompting Tips) — کار با کدِ موجود به کمکِ هوش مصنوعی</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2129; --panel2:#222c36; --line:#2d3742;
+    --text:#e6edf3; --muted:#9fb0bf; --accent:#4ab3ff; --accent2:#7c5cff;
+    --red:#ff6b6b; --red-bg:#3a2226; --green:#46d18a; --green-bg:#16352a;
+    --amber:#ffc14d; --amber-bg:#3a3018;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Vazirmatn,Tahoma,sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:32px 22px 80px}
+  small{font-family:Vazirmatn,Tahoma,sans-serif}
+  code,.en{font-family:"SF Mono",Consolas,Menlo,monospace; direction:ltr; unicode-bidi:isolate}
+  code{background:var(--panel2); padding:2px 7px; border-radius:6px; color:var(--accent); font-size:.85em}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#1a2230,#241b3a);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+  }
+  .hero h1{margin:0 0 12px; font-size:2em; line-height:1.5}
+  .meta{color:var(--muted); font-size:.9em; display:flex; gap:18px; flex-wrap:wrap}
+  .meta span{display:flex; gap:6px; align-items:center}
+
+  h2{
+    font-size:1.5em; margin:46px 0 18px; padding-bottom:10px;
+    border-bottom:2px solid var(--line); display:flex; align-items:center; gap:14px;
+  }
+  .num{
+    flex:none; width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-size:.7em; font-weight:700;
+  }
+  h3{font-size:1.15em; margin:26px 0 10px; color:var(--accent)}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px 24px; margin:18px 0;
+  }
+  .card.intro{border-right:4px solid var(--accent)}
+  .card.key{border-right:4px solid var(--amber); background:var(--panel2)}
+  .card.def{border-right:4px solid var(--green); background:rgba(70,209,138,.06)}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  .question{
+    background:var(--panel); border:1px dashed var(--accent); border-radius:14px;
+    padding:14px 18px; margin:18px 0;
+  }
+  ul,ol{padding-right:22px; margin:10px 0}
+  li{margin:8px 0}
+  .quote{
+    border-right:4px solid var(--accent2); background:rgba(124,92,255,.08);
+    padding:12px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-style:italic; color:#d6c9ff;
+  }
+
+  /* FIGURES / DIAGRAMS */
+  .figure{
+    background:#10161d; border:1px dashed var(--line); border-radius:14px;
+    padding:24px 18px 16px; margin:22px 0;
+  }
+  .cap{
+    text-align:center; color:var(--muted); font-size:.85em; margin-top:14px;
+  }
+  .cap b{color:var(--amber)}
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .node{
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:12px 16px; text-align:center; min-width:120px;
+  }
+  .node b{display:block; font-size:.95em}
+  .node small{display:block; color:var(--muted); direction:ltr; font-size:.78em; margin-top:3px}
+  .node.red{background:var(--red-bg); border-color:var(--red)}
+  .node.red b{color:var(--red)}
+  .node.green{background:var(--green-bg); border-color:var(--green)}
+  .node.green b{color:var(--green)}
+  .node.amber{background:var(--amber-bg); border-color:var(--amber)}
+  .node.amber b{color:var(--amber)}
+  .node.accent{background:rgba(74,179,255,.1); border-color:var(--accent)}
+  .node.accent b{color:var(--accent)}
+  .arrow{color:var(--accent); font-size:1.6em; line-height:1}
+  .arrow.down{transform:rotate(90deg)}
+
+  /* OVERVIEW MAP */
+  .tree-top{display:flex; justify-content:center}
+  .tree-branches{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr));
+    gap:12px; margin-top:18px;
+  }
+  .connector{height:18px; width:2px; background:var(--line); margin:0 auto}
+
+  /* SPLIT COMPARE */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0}
+  .col{border-radius:12px; padding:16px 18px}
+  .col.bad{background:var(--red-bg); border:1px solid var(--red)}
+  .col.good{background:var(--green-bg); border:1px solid var(--green)}
+  .col h4{margin:0 0 8px; font-size:1em}
+  .col.bad h4{color:var(--red)}
+  .col.good h4{color:var(--green)}
+  .col ul{padding-right:18px}
+
+  /* TABLE */
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:.92em; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:11px 14px; text-align:right}
+  th{background:var(--panel2); color:var(--accent)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+  /* STEPS */
+  .steps{counter-reset:s; list-style:none; padding:0}
+  .steps li{
+    position:relative; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:14px 60px 14px 18px; margin:12px 0;
+  }
+  .steps li::before{
+    counter-increment:s; content:counter(s);
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-weight:700;
+  }
+
+  .prompt-box{
+    background:#0b0f14; border:1px solid var(--accent); border-radius:12px;
+    padding:16px 18px; margin:14px 0; direction:ltr; text-align:left;
+    font-family:"SF Mono",Consolas,monospace; font-size:.85em; color:#bfe3ff; line-height:1.9;
+  }
+  .prompt-box.bad{border-color:var(--red); color:#ffd0d0}
+  .prompt-box .label{
+    direction:rtl; text-align:right; color:var(--amber); font-family:Vazirmatn,Tahoma;
+    font-size:1.05em; margin-bottom:8px; display:block;
+  }
+  .prompt-box.bad .label{color:var(--red)}
+  .note{
+    background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
+    padding:14px 18px; margin:26px 0; font-size:.9em;
+  }
+  .note b{color:var(--amber)}
+  .pill{display:inline-block; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:3px 10px; margin:3px; font-size:.85em}
+  hr{border:none; border-top:1px solid var(--line); margin:40px 0}
+  @media(max-width:640px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>نکات پرامپت‌نویسی<br><small style="font-size:.6em;color:var(--muted)" class="en">Prompting Tips · working on existing code with AI</small></h1>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card intro">
+    <h3 style="margin-top:0">چالش اصلی: تغییر کدِ موجود</h3>
+    <p>
+      یک تفاوتِ بزرگ هست بینِ
+      «<b>ساختِ یک پروژه از صفر</b>» و «<b>تغییر دادنِ یک پروژه‌ی موجود</b>». وقتی پروژه بزرگ می‌شود،
+      چالشِ اصلی دیگر «نوشتنِ کد» نیست؛ بلکه «<b>مدیریتِ اطلاعاتی است که به هوش مصنوعی می‌دهیم</b>».
+      در ادامه هفت نکته‌ی عملی برای همین کار می‌بینید.
+    </p>
+    <div class="quote">«نقشِ شما از <b>کدنویس</b> به <b>مدیرِ زمینه / کانتکست</b> (Context Manager) تغییر می‌کند.»</div>
+  </div>
+
+  <!-- MAIN PROBLEM -->
+  <h2><span class="num">🎯</span> مشکل اصلی چیه؟</h2>
+  <p>
+    وقتی هوش مصنوعی می‌خواد توی یه پروژه‌ی بزرگ کد تغییر بده، مهم‌ترین چیز اینه که <b>چه اطلاعاتی بهش بدیم</b>.
+    اگه اطلاعات درست و به‌اندازه ندهیم، هوش مصنوعی گیج می‌شه و جواب‌های اشتباه می‌ده.
+  </p>
+  <div class="question">
+    <b>📌 نقش تو عوض شده:</b> دیگه فقط «کدنویس» نیستی. حالا یه <b>«مدیر اطلاعات»</b> هستی.
+    یعنی باید تصمیم بگیری چه کدها و توضیحاتی به هوش مصنوعی بدی تا کار درست رو انجام بده.
+  </div>
+
+  <!-- WHAT IS VIBE CODING -->
+  <h2><span class="num">💡</span> وایب کدنویسی چیست؟</h2>
+  <div class="card def">
+    <p>
+      <b>وایب کدنویسی</b> (<span class="en">Vibe Coding</span>) یک روشِ نسبتاً جدید در برنامه‌نویسی است که در آن
+      توسعه‌دهنده به‌جایِ نوشتنِ خط‌به‌خطِ کد، <b>ایده و هدفِ خود را به زبانِ ساده</b> برای هوش مصنوعی توضیح می‌دهد
+      و هوش مصنوعی کد را تولید می‌کند.
+    </p>
+    <p class="muted">
+      در این روش تمرکزِ اصلی روی «<b>چی می‌خواهیم ساخته شود</b>» است، نه «<b>چطور باید کدنویسی شود</b>».
+    </p>
+  </div>
+
+
+  <!-- PROTOTYPE-FIRST PHILOSOPHY -->
+  <h2><span class="num">🧪</span> فلسفه: اول نمونه‌ی اولیه، بعد ساختِ جدی</h2>
+  <p>
+    به‌جای اینکه مستقیم سراغِ ساختِ پروژه‌ی نهایی برویم، بهتر است اول چند <b>نمونه‌ی اولیه</b>
+    (<span class="en">prototype</span>) بسازیم. با ساختنِ این نمونه‌ها، تجربه به‌تدریج زیاد می‌شود و کم‌کم مشخص
+    می‌شود محصول باید چطور کار کند و تجربه‌ی کاربری چگونه باشد. یعنی <b>یادگیری از طریقِ ساختن و آزمایش‌کردن</b>
+    اتفاق می‌افتد، نه فقط با فکر کردن.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>چند نمونه‌ی اولیه بساز</b><small>build prototypes</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>از ساختن یاد بگیر</b><small>learn by building</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>یکی را انتخاب کن</b><small>pick one</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>جدی بسازش</b><small>build for real</small></div>
+    </div>
+    <div class="cap">ساختن از صفر <b>آسان</b> است؛ تغییر دادنِ چیزی که از قبل وجود دارد <b>سخت</b> است</div>
+  </div>
+  <p class="muted">
+    نکته‌ی مهم: ساختنِ چیزی از صفر کارِ نسبتاً راحتی است، اما وقتی پروژه‌ای از قبل وجود دارد و باید تغییرش بدهی،
+    کارِ سخت‌تری پیشِ رو داری. این نوشته دقیقاً درباره‌ی همان <b>مرحله‌ی سخت</b> است.
+  </p>
+
+  <!-- TOWER / CONTEXT MANAGER -->
+  <h2><span class="num">🗼</span> کد مثلِ یک برج است — و شما «مدیرِ کانتکست» هستید</h2>
+  <p>
+    کدهای یک پروژه مثلِ یک <b>برج</b> هستند (مثلِ بازیِ جنگا)؛ اگر یک قطعه را به‌اشتباه بیرون بکشیم،
+    ممکن است کلِ پروژه به‌هم بریزد یا فروبپاشد. پس سؤال این است: چطور می‌توانیم کاری کنیم که هوش مصنوعی
+    این موضوع را بفهمد و قطعه‌ی اشتباه را بیرون نکشد؟
+  </p>
+  <p>
+    پاسخ این است که نقشِ <b>ما</b> در این میان، «<b>مدیرِ کانتکست</b>» است. هوش مصنوعی مثلِ یک «مهندس» است که
+    کار را برای ما انجام می‌دهد، و این <b>ما</b> هستیم که تصمیم می‌گیریم چه کد، چه قابلیت و چه توضیحی به این مهندس
+    بدهیم تا بتواند بدونِ سردرگمی، کارِ درست را انجام دهد.
+  </p>
+  <p>
+    هر مدلِ زبانی یک ظرفیتِ محدود برای دریافتِ اطلاعات دارد که به آن «<b>پنجره‌ی کانتکست</b>»
+    (<span class="en">context window / token budget</span>) می‌گویند. هرچه اطلاعاتِ بی‌ربطِ بیشتری بدهیم،
+    این بودجه زودتر پُر می‌شود و کیفیتِ خروجی پایین می‌آید. کارِ ما این است که <b>فقط</b> اطلاعاتِ لازم و مرتبط را،
+    در زمانِ درست، تحویل بدهیم.
+  </p>
+
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>شما 🧑‍💻</b><small>Context Manager</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>کانتکستِ دقیق و کم</b><small>only relevant files &amp; code</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>هوش مصنوعی</b><small>AI engineer</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>کدِ درست ✅</b><small>good output</small></div>
+    </div>
+    <div class="cap"><b>مسیرِ درست:</b> ورودیِ تمیز و متمرکز ← خروجیِ باکیفیت</div>
+  </div>
+
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>شما 🧑‍💻</b></div>
+      <span class="arrow">←</span>
+      <div class="node red"><b>انبوهی از کدِ بی‌ربط</b><small>whole codebase dumped</small></div>
+      <span class="arrow">←</span>
+      <div class="node red"><b>پنجره‌ی کانتکست پُر شد</b><small>token budget overflow</small></div>
+      <span class="arrow">←</span>
+      <div class="node red"><b>کدِ غلط ❌</b><small>hallucination</small></div>
+    </div>
+    <div class="cap"><b>مسیرِ غلط:</b> ورودیِ شلوغ و زیاد ← خروجیِ ضعیف یا اشتباه</div>
+  </div>
+
+  <!-- OVERVIEW MAP -->
+  <h2><span class="num">🗺</span> نقشه‌ی کلیِ هفت نکته</h2>
+  <div class="figure">
+    <div class="tree-top">
+      <div class="node accent" style="min-width:220px"><b>مدیریتِ کانتکست</b><small>7 Prompting Tips</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="tree-branches">
+      <div class="node"><b>۱</b><small>Local IDE</small><br>ابزارِ محلی</div>
+      <div class="node"><b>۲</b><small>Fresh Chat</small><br>چتِ تازه</div>
+      <div class="node"><b>۳</b><small>@Mention</small><br>اشاره به فایل</div>
+      <div class="node"><b>۴</b><small>Paste Code</small><br>چسباندنِ کد</div>
+      <div class="node"><b>۵</b><small>Explain</small><br>شرحِ رفتارِ فعلی</div>
+      <div class="node"><b>۶</b><small>Scope</small><br>محدودکردنِ دامنه</div>
+      <div class="node"><b>۷</b><small>Iterate</small><br>ساختِ گام‌به‌گام</div>
+    </div>
+    <div class="cap">هر هفت نکته یک هدف دارند: <b>پنجره‌ی کانتکست را تمیز و متمرکز نگه‌دار</b></div>
+  </div>
+
+  <hr>
+
+  <!-- THE PROBLEM / WENDER EXAMPLE -->
+  <h2><span class="num">🧩</span> مثال: اپلیکیشن طراحی Wender</h2>
+
+  <p>
+    یک اپلیکیشن طراحی به نام <b>Wender</b> داریم که روی کامپیوتر خودمان اجرا می‌شود (روی
+    <span class="en">localhost</span>، نه روی اینترنت). در این برنامه چندین <b>آرت‌بورد</b>
+    (<span class="en">artboard</span>؛ یعنی صفحه یا بوم مستقل طراحی) داریم.
+  </p>
+
+  <div class="card" style="background:var(--panel2)">
+    <p><b>❌ مشکل فعلی:</b></p>
+    <ul>
+      <li>برنامه طوری طراحی شده که <b>فقط می‌شود یک آرت‌بورد را انتخاب کرد</b></li>
+      <li>وقتی یک آرت‌بورد انتخاب می‌شود، یک <b>سایدبار چت</b> و یک <b>پنل ابزار</b> باز می‌شود</li>
+      <li>سیستم کدِ HTMLِ سایدبار را می‌خواند و به مدل زبانی (<span class="en">LLM</span>) می‌فرستد</li>
+      <li>همه‌چیز برای حالت «<b>تک‌انتخابی</b>» ساخته شده است</li>
+    </ul>
+  </div>
+
+  <div class="card def">
+    <p><b>✅ چی می‌خواهیم:</b></p>
+    <ul>
+      <li>می‌خواهیم قابلیت <b>انتخاب چندتایی</b> (<span class="en">multi-select</span>) اضافه کنیم — مثل بقیه‌ی اپ‌های طراحی</li>
+      <li>با نگه‌داشتن کلید <code>Shift</code>، چند آرت‌بورد را با هم انتخاب کنیم</li>
+    </ul>
+  </div>
+
+  <h3>❗ چرا این تغییر ساده نیست؟</h3>
+  <p>
+    چون کلِ سیستم فرض گرفته که <b>فقط یک آرت‌بورد</b> انتخاب می‌شود. اضافه‌کردنِ انتخاب چندتایی یعنی
+    باید کلی جای دیگر را هم تغییر بدهیم. مثلاً:
+  </p>
+  <ul>
+    <li>وقتی دو آرت‌بورد هم‌زمان انتخاب می‌شوند، باید چه اتفاقی بیفتد؟</li>
+    <li>آیا محتوای هر دو را با هم در یک پرامپت به هوش مصنوعی بفرستیم، یا فقط می‌خواهیم بتوانیم هر دو را با هم جابه‌جا کنیم؟</li>
+    <li>کدام بخش‌های کد در این حالت جدید ممکن است خراب شوند؟</li>
+  </ul>
+
+  <div class="card" style="background:var(--red-bg); border-color:var(--red); border-right:4px solid var(--red)">
+    <b>⚠️ این همان جایی است که وایب کدنویسی به چالش می‌خورد:</b>
+    یک تغییر کوچکِ به‌ظاهر ساده، کلِ فرضیات برنامه را زیر سؤال می‌برد.
+  </div>
+
+  <!-- TIP 1 -->
+  <h2><span class="num">۱</span> از ابزارهای محلیِ IDE استفاده کن</h2>
+  <p>
+    فقط به ابزارهای تحت‌وبی که خودشان کلِ پروژه را از صفر برایت می‌سازند
+    (به این‌ها <span class="en">AI app builders</span> یا «اپ‌سازهای هوش مصنوعی» می‌گویند) <b>وابسته نباش</b>.
+    این ابزارها هنوز کاملاً پخته نیستند و یک‌سری «حفاظ» یا محدودیتِ از پیش تعیین‌شده
+    (<span class="en">bumpers</span>) دارند که نمی‌گذارند کنترلِ کامل داشته باشی. مشکلِ اصلی اینجاست که
+    هرچه کدبیس بزرگ‌تر می‌شود، نرخِ موفقیتِ پرامپت‌ها هم به‌شدت افت می‌کند.
+    دلیلش اینه: پروژه بزرگتر ← فایل‌های بیشتر ← هوش مصنوعی مجبوره کل فایل‌ها رو پردازش کنه ← پنجره‌ی کانتکست
+    پُر می‌شه ← خروجی ضعیف و اشتباه.
+  </p>
+  <p>پیشنهادِ مدرّس:</p>
+  <ul>
+    <li>کدت را روی یک سیستمِ اصلی نگه دار (مثلِ <span class="en">GitHub</span>) تا کنترلِ کامل رویش داشته باشی.</li>
+    <li>بعد همین کد را داخلِ ابزارهای حرفه‌ای‌تر و محلی استفاده کن تا با کمکِ هوش مصنوعی کد بنویسی، تغییر بدهی،
+        باگ پیدا کنی و فیچر اضافه کنی.</li>
+  </ul>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ پلتفرمِ وب‌محور</h4>
+      <ul>
+        <li>کنترلِ محدود (bumpers)</li>
+        <li>افتِ شدید با بزرگ‌شدنِ پروژه</li>
+        <li>مناسبِ نمونه‌ی اولیه، نه محصولِ واقعی</li>
+      </ul>
+      <span class="pill en">Lovable</span>
+      <span class="pill en">Bolt</span>
+      <span class="pill en">v0</span>
+    </div>
+    <div class="col good">
+      <h4>✅ ابزارِ محلیِ IDE</h4>
+      <ul>
+        <li>کنترلِ کامل روی کانتکست</li>
+        <li>دسترسیِ مستقیم به فایل‌ها</li>
+        <li>مناسبِ کارِ جدی و بزرگ</li>
+      </ul>
+      <span class="pill en">Claude Code</span>
+      <span class="pill en">Windsurf</span>
+      <span class="pill en">Codex</span>
+    </div>
+  </div>
+  <div class="card key">
+    <b>پیشنهادِ اصلیِ مدرّس:</b> <span class="en">Claude Code</span>.
+    گزینه‌های دیگر: <span class="en">Windsurf</span> و ابزارهای ترمینالی مثلِ <span class="en">Codex</span>.
+    کدت را هم می‌توانی با <span class="en">GitHub</span> همگام‌سازی کنی.
+  </div>
+
+  <!-- TIP 2 -->
+  <h2><span class="num">۲</span> چت‌های تازه شروع کن</h2>
+  <p>
+    فرض کن یک مکالمه‌ی فعال داری (مثلاً روی فیچرِ <span class="en">direct select editor</span> — یعنی انتخاب مستقیم آرت‌بورد با کلیک — کار می‌کردی)،
+    حالا بدون شروعِ چتِ تازه، یک پرامپتِ ساده می‌نویسی:
+  </p>
+  <div class="prompt-box bad">
+    <span class="label">پرامپتِ بد (روی یک چتِ قدیمی و شلوغ):</span>
+    "Okay, let me select multiple artboards with Shift.
+    Right now I can only select one."
+  </div>
+  <p>
+    ربات با اطمینان می‌گوید: «<b>کاملاً درست شد، همه‌چیز را تست کردم.</b>» اما در واقعیت:
+  </p>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ واقعیتِ خروجی</h4>
+      <ul>
+        <li>در ظاهر می‌توان چند آرت‌بورد را انتخاب کرد (پیشرفتِ جزئی)</li>
+        <li>اما نمی‌توان آن‌ها را جابه‌جا کرد</li>
+        <li>اگر بگویی «حالتِ تاریک کن»، فقط روی <b>یکی</b> اعمال می‌شود</li>
+        <li>تجربه‌ی کاربریِ گیج‌کننده؛ سیستم کامل نیست</li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h4>✅ چرا خراب شد؟</h4>
+      <ul>
+        <li>کانتکست از یک مسئله‌ی <b>دیگر</b> آلوده بود</li>
+        <li>هیچ فایلِ مرتبطی معرفی نشده بود</li>
+        <li>رفتارِ فعلیِ کد توضیح داده نشده بود</li>
+        <li>دامنه‌ی کار محدود نشده بود</li>
+      </ul>
+    </div>
+  </div>
+  <p>
+    هر چتِ جدید یک «<b>کانتکستِ تمیز</b>» است؛ مثلِ یک مهندسِ تازه‌وارد که هیچ‌چیز از کدِ تو نمی‌داند و از صفر شروع
+    می‌کند. اگر روی گفتگوهای قبلی ادامه بدهی، بودجه‌ی توکن با «اطلاعاتِ اضافی و بی‌ربط» آلوده می‌شود؛ مدل پیام‌های
+    قبلی را هم در نظر می‌گیرد و جهتش از همان ابتدا اشتباه می‌رود.
+  </p>
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node red"><b>چتِ طولانیِ ادامه‌دار</b><small>polluted context</small></div>
+      <span class="arrow down">←</span>
+      <div class="node amber"><b>توکن‌ها پُر از تاریخچه‌ی بی‌ربط</b></div>
+      <span class="arrow down">←</span>
+      <div class="node red"><b>پاسخ‌های گیج و بی‌کیفیت ❌</b></div>
+    </div>
+    <div class="cap">برای هر کار/فیچرِ جدید یک <b>چتِ تازه</b> باز کن</div>
+  </div>
+  <p class="muted">
+    شاید این کار در ابتدا کمی عجیب باشد، اما هر بار یک شروعِ تمیز و کنترل‌شده به تو می‌دهد.
+  </p>
+
+  <!-- TIP 3 -->
+  <h2><span class="num">۳</span> با @ به فایل‌های مرتبط اشاره کن</h2>
+  <p>
+    با <code>@mention</code> مشخص کن کدام فایل‌ها حاویِ همان قابلیتی هستند که می‌خواهی تغییرش بدهی. این کار هم توکن
+    صرفه‌جویی می‌کند و هم جلویِ حدس‌های اشتباهِ هوش مصنوعی درباره‌ی محلِ منطقِ برنامه را می‌گیرد.
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node green"><b>@Canvas.tsx</b><small>کامپوننت بوم طراحی</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>@ArtboardManager.tsx</b><small>مدیریت آرت‌بوردها</small></div>
+      <span class="arrow">←</span>
+      <div class="node accent"><b>هوش مصنوعی دقیقاً می‌داند کجا را بخواند</b></div>
+    </div>
+    <div class="cap">به‌جای جست‌وجوی کلِ پروژه، <b>مستقیم</b> فایل را نشان بده</div>
+  </div>
+  <div class="card key">
+    <b>پیش‌نیاز:</b> باید حداقل در یک سطحِ کلی، ساختارِ کدبیست را بشناسی و بدانی هر فایل تقریباً چه‌کار می‌کند.
+    اگر کد را کامل بلد نیستی، می‌توانی از خودِ LLM (مثلاً در حالتِ <span class="en">Ask</span>) بپرسی:
+    «منطقِ انتخاب در این اپ چطور کار می‌کند؟» تا مسیرِ درست را پیدا کنی، بعد همان فایل‌ها را @mention کنی.
+  </div>
+
+  <!-- TIP 4 -->
+  <h2><span class="num">۴</span> بخش‌های مشخصِ کد را مستقیم بچسبان</h2>
+  <p>
+    اگر دقیقاً می‌دانی کدام قطعه‌کد باید تغییر کند، همان را مستقیم داخلِ پرامپت کپی کن؛ نگذار هوش مصنوعی مجبور شود
+    کلِ کدبیس را بگردد تا پیدایش کند. در Claude Code مسیر فایل را در پرامپت می‌نویسی تا مدل آن را بخواند،
+    یا قطعه‌کد مورد نظر را مستقیم در پرامپت می‌چسبانی. علاوه بر فایل‌ها، می‌توانی <b>توابع (functions)</b> را هم مشخص کنی.
+  </p>
+  <table>
+    <tr><th>روش</th><th>هزینه‌ی توکن</th><th>دقت</th></tr>
+    <tr><td>«خودت بگرد و پیدا کن»</td><td>زیاد ❌</td><td>کم</td></tr>
+    <tr><td>چسباندنِ مستقیمِ قطعه‌کد</td><td>کم ✅</td><td>بالا</td></tr>
+  </table>
+
+  <!-- TIP 5 -->
+  <h2><span class="num">۵</span> رفتارِ فعلی را توضیح بده</h2>
+  <p>
+    پرامپت را با یک توضیحِ <b>کوتاه</b> از اینکه قابلیتِ موجود الان چطور کار می‌کند شروع کن. یادت باشد هر چتِ جدید
+    مثلِ یک مهندسِ تازه‌واردِ موقت (<span class="en">temp</span>) است که هیچ‌چیز درباره‌ی اپ و کدت نمی‌داند؛ فقط کدی
+    را می‌بیند که جلویش گذاشته‌ای. این مهندس حتی از یک نیروی واقعیِ شرکت هم بی‌اطلاع‌تر است، چون آن یکی حداقل
+    مصاحبه داده و سایتِ محصول را دیده.
+  </p>
+  <div class="prompt-box">
+    <span class="label">نمونه‌ی توضیحِ رفتارِ فعلی (از خودِ درس):</span>
+    "Wender is an AI design app. The canvas has multiple artboards which are
+    actually iframes. Currently you can only select a single artboard at a time.
+    When an artboard is selected, a simple tool panel and a chat sidebar are shown."
+  </div>
+  <div class="note">
+    <b>نکته:</b> پاراگراف‌های طولانی ننویس و بیش از حد اطلاعات نده. این توضیح را لازم نیست هر بار بدهی؛ اما برای
+    <b>تغییراتِ پیچیده</b> که می‌دانی با یک پرامپتِ ساده درست نمی‌شوند، حتماً یک توضیحِ پایه از طرزِ کارِ اپ اضافه کن.
+  </div>
+
+  <!-- TIP 6 -->
+  <h2><span class="num">۶</span> دامنه را محدود کن و ساده نگه‌دار</h2>
+  <p>
+    موقع نوشتنِ پرامپت، به هوش مصنوعی بگو <b>دقیقاً</b> چه کاری انجام بده و <b>هیچ چیز اضافه‌ای</b> نسازد.
+    اگر نگویی، خودش شروع می‌کند به حدس زدن و ممکن است کلی تغییرِ ناخواسته در فایل‌های مختلف ایجاد کند.
+  </p>
+  <div class="prompt-box">
+    <span class="label">مثال: محدود کردنِ دامنه:</span>
+    "Only add multi-select support. When multiple artboards are selected, hide the chat sidebar
+    and tool panel (they assume single selection). Don't add anything else. Just select and move."
+  </div>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ بدون محدودسازی</h4>
+      <ul>
+        <li>بات قابلیت‌های اضافه می‌سازد</li>
+        <li>فایل‌های نامرتبط را تغییر می‌دهد</li>
+        <li>بعدش سخت می‌توانی بفهمی چه تغییری کرده</li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h4>✅ با محدودسازی</h4>
+      <ul>
+        <li>فقط همان فیچر ساخته می‌شود</li>
+        <li>تغییرات کم است و راحت چک می‌شود</li>
+        <li>کنترل دست خودت است</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TIP 7 -->
+  <h2><span class="num">۷</span> گام‌به‌گام (تکراری) بساز</h2>
+  <p>
+    فیچرهای بزرگ را یک‌باره نخواه. اگر کلِ خواسته‌ات را یک‌جا در یک پرامپت به هوش مصنوعی بدهی،
+    سردرگم می‌شود و خروجیِ ضعیفی می‌دهد. در عوض، فیچر را به <b>چند پرامپتِ کوچک و جدا</b> بشکن
+    و یکی‌یکی اجرا کن. هر گام را که درست شد، برو سراغ گامِ بعد.
+  </p>
+  <p>در مثالِ ما، فیچر «انتخاب چندتایی» را سه گام می‌کنیم:</p>
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node green"><b>گام ۱</b><small>فقط انتخابِ چندتایی با Shift</small></div>
+      <span class="arrow down">←</span>
+      <div class="node green"><b>گام ۲</b><small>جابه‌جاکردنِ همزمانِ آرت‌بوردها</small></div>
+      <span class="arrow down">←</span>
+      <div class="node green"><b>گام ۳</b><small>مدیریت سایدبار و پنل در حالت چندتایی</small></div>
+    </div>
+    <div class="cap">هر گامِ کوچک <b>قابل‌تست</b> است — اگر خراب شد، فقط همان گام را برمی‌گردانی</div>
+  </div>
+
+  <p>
+    یک مثال خوب از این گام‌به‌گام پیش رفتن، استراتژیِ زیر است:
+  </p>
+  <h3>استراتژیِ «اول فرانت‌اند» (Frontend-First)</h3>
+  <p>
+    یک ترفند: اول فقط <b>قسمتِ نمایشی</b> (فرانت‌اند) را با داده‌ی ساختگی درست کن. مثلاً به هوش مصنوعی بگو:
+    «این رو فقط تو فرانت‌اند پیاده کن و با local storage کار رو راه بنداز». وقتی دیدی ظاهرِ کار درست است،
+    بعد برو سراغِ بک‌اند. اینطوری زودتر متوجه می‌شوی اصلاً چه ساختاری نیاز داری.
+  </p>
+  <div class="note">
+    <b>هشدارِ مهم:</b> هر چقدر کد بیشتر جمع شود، احتمالِ موفقیتِ پرامپت‌ها کمتر می‌شود. علت اصلی هم این است که
+    مردم فیچرهای بزرگ را <b>به پرامپت‌های کوچک تقسیم نمی‌کنند</b>. پس همین‌جا است که وایب‌کدنویسی به‌ظاهر
+    «کار نمی‌کند» — در حالی که مشکل از خودِ روش نیست، از <b>نحوه‌ی استفاده</b> است.
+  </div>
+
+  <hr>
+
+  <!-- WORKFLOW STEPS -->
+  <h2><span class="num">✓</span> جریانِ کارِ توصیه‌شده (جمع‌بندیِ عملی)</h2>
+  <ol class="steps">
+    <li>ساختارِ کلیِ کدبیست را در سطحِ بالا بشناس.</li>
+    <li>یک چتِ تازه باز کن (کانتکستِ تمیز).</li>
+    <li>با <code>@</code> به فایل‌های مرتبط اشاره کن.</li>
+    <li>قطعه‌کدها یا توابعِ دقیقِ مرتبط را مستقیم بچسبان.</li>
+    <li>به‌اختصار توضیح بده قابلیت <b>الان</b> چطور کار می‌کند.</li>
+    <li>پرامپتِ متمرکز و محدود بنویس («ساده نگه‌دار، چیزِ اضافه نساز»).</li>
+    <li>به‌جای کلِ فیچر، تکه‌های کوچکِ قابل‌تست را تکراری بساز (مثلاً اول فرانت‌اند با دادهٔ ساختگی).</li>
+  </ol>
+
+  <!-- SUMMARY -->
+  <h2><span class="num">★</span> جمع‌بندی</h2>
+  <div class="card">
+    <ul>
+      <li><b>تغییرِ نقش:</b> از «کدنویس» به «<b>مدیرِ کانتکست</b>».</li>
+      <li><b>دشمنِ اصلی:</b> پُرشدنِ پنجره‌ی کانتکست با اطلاعاتِ بی‌ربط.</li>
+      <li><b>ابزار:</b> از ابزارهای محلی مثلِ <span class="en">Claude Code</span> استفاده کن، نه پلتفرم‌های وب‌محور؛ کد را روی
+          <span class="en">GitHub</span> نگه دار.</li>
+      <li><b>عادتِ طلایی:</b> چتِ تازه + اشاره به فایل + چسباندنِ کد + توضیحِ رفتارِ فعلی + محدودکردنِ دامنه.</li>
+      <li><b>قانونِ طلایی:</b> فیچرهای بزرگ را به پرامپت‌های کوچکِ تکراری بشکن تا به «دیوارِ کانتکست» نخوری.</li>
+    </ul>
+  </div>
+
+
+</div>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>راهنمای کامل: Laravel Boost با Claude Code — Context، MCP و راهنماهای پویا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1420; --card:#171d2b; --card2:#1d2535; --ink:#e8edf5; --muted:#9aa7bd;
+    --accent:#ff5c7a; --accent2:#4f9cff; --green:#34d399; --green-bg:#10291f;
+    --amber:#ffd479; --amber-bg:#2e2713; --red:#ff6b6b; --red-bg:#2c1a1e;
+    --line:#2a3346; --code-bg:#0b0f18;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Vazirmatn,Tahoma,sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:32px 22px 80px}
+  code,.en{font-family:"Fira Code",Consolas,Menlo,monospace; direction:ltr; unicode-bidi:isolate}
+  code{background:var(--code-bg); padding:2px 7px; border-radius:6px; color:var(--amber); font-size:.85em}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#1a2230,#241b3a);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+  }
+  .hero h1{margin:0 0 10px; font-size:1.95em; line-height:1.5}
+  .hero p{margin:0; color:var(--muted)}
+
+  h2{
+    font-size:1.5em; margin:46px 0 18px; padding-bottom:10px;
+    border-bottom:2px solid var(--line); display:flex; align-items:center; gap:14px;
+  }
+  .num{
+    flex:none; width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-size:.7em; font-weight:700;
+  }
+  h3{font-size:1.15em; margin:26px 0 10px; color:var(--accent2)}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px 24px; margin:18px 0;
+  }
+  .card.intro{border-right:4px solid var(--accent)}
+  .card.key{border-right:4px solid var(--amber); background:var(--card2)}
+  .card.explain{border-right:4px solid var(--green); background:var(--card2)}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  ul,ol{padding-right:22px; margin:10px 0}
+  li{margin:8px 0}
+  .quote{
+    border-right:4px solid var(--accent2); background:rgba(79,156,255,.08);
+    padding:12px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-style:italic; color:#cfe0ff;
+  }
+
+  /* FIGURES / DIAGRAMS */
+  .figure{
+    background:var(--code-bg); border:1px dashed var(--line); border-radius:14px;
+    padding:24px 18px 16px; margin:22px 0;
+  }
+  .cap{text-align:center; color:var(--muted); font-size:.85em; margin-top:14px}
+  .cap b{color:var(--amber)}
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .node{
+    background:var(--card2); border:1px solid var(--line); border-radius:12px;
+    padding:12px 16px; text-align:center; min-width:120px;
+  }
+  .node b{display:block; font-size:.95em}
+  .node small{display:block; color:var(--muted); direction:ltr; font-size:.78em; margin-top:3px}
+  .node.red{background:var(--red-bg); border-color:var(--red)}
+  .node.red b{color:var(--red)}
+  .node.green{background:var(--green-bg); border-color:var(--green)}
+  .node.green b{color:var(--green)}
+  .node.amber{background:var(--amber-bg); border-color:var(--amber)}
+  .node.amber b{color:var(--amber)}
+  .node.accent{background:rgba(79,156,255,.1); border-color:var(--accent2)}
+  .node.accent b{color:var(--accent2)}
+  .arrow{color:var(--accent2); font-size:1.6em; line-height:1}
+  .arrow.down{transform:rotate(90deg)}
+
+  .tree-top{display:flex; justify-content:center}
+  .tree-branches{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+    gap:12px; margin-top:18px;
+  }
+  .connector{height:18px; width:2px; background:var(--line); margin:0 auto}
+
+  /* SPLIT COMPARE */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0}
+  .col{border-radius:12px; padding:16px 18px}
+  .col.bad{background:var(--red-bg); border:1px solid var(--red)}
+  .col.good{background:var(--green-bg); border:1px solid var(--green)}
+  .col h4{margin:0 0 8px; font-size:1em}
+  .col.bad h4{color:var(--red)}
+  .col.good h4{color:var(--green)}
+  .col ul{padding-right:18px}
+
+  /* TABLE */
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:.92em; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:11px 14px; text-align:right}
+  th{background:var(--card2); color:var(--accent2)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+  /* STEPS */
+  .steps{counter-reset:s; list-style:none; padding:0}
+  .steps li{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; padding:14px 60px 14px 18px; margin:12px 0;
+  }
+  .steps li::before{
+    counter-increment:s; content:counter(s);
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; display:grid; place-items:center; font-weight:700;
+  }
+  .steps li b{color:var(--accent2)}
+
+  .prompt-box{
+    background:var(--code-bg); border:1px solid var(--accent2); border-radius:12px;
+    padding:16px 18px; margin:14px 0; direction:ltr; text-align:left;
+    font-family:"Fira Code",Consolas,monospace; font-size:.85em; color:#bfe3ff; line-height:1.9;
+  }
+  .prompt-box .label{
+    direction:rtl; text-align:right; color:var(--amber); font-family:Vazirmatn,Tahoma;
+    font-size:1.05em; margin-bottom:8px; display:block;
+  }
+  pre{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:14px 0; direction:ltr; text-align:left; overflow-x:auto;
+  }
+  pre code{background:none; padding:0; color:#cdd9e5; display:block;
+    font-size:.85em; line-height:1.8; white-space:pre}
+  .note{
+    background:var(--amber-bg); border:1px solid var(--amber); border-radius:12px;
+    padding:14px 18px; margin:26px 0; font-size:.9em;
+  }
+  .note b{color:var(--amber)}
+  .pill{display:inline-block; background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:3px 10px; margin:3px; font-size:.85em}
+  .green-dot{display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); margin-left:6px}
+  hr{border:none; border-top:1px solid var(--line); margin:40px 0}
+  @media(max-width:640px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Laravel Boost با Claude Code<br>
+      <span style="font-size:.6em;color:var(--muted)"><span class="en">Context</span> بیشتر، ابزارهای واقعی، و راهنماهای به‌روز برای دستیارِ هوش مصنوعی</span></h1>
+    <p><b>Laravel Boost</b> یک پکیجِ مخصوصِ لاراول است که به دستیارِ هوش مصنوعی تو «<span class="en">Context</span>» بیشتر، قدرتِ بیشتر و قابلیت‌های پیشرفته‌تری می‌دهد — تا به‌جای حدس‌زدن، مستقیم به لاگ‌ها، روت‌ها و مستنداتِ پروژه‌ات دسترسی داشته باشد.</p>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card intro">
+    <h3 style="margin-top:0">این راهنما درباره‌ی چیست؟</h3>
+    <p>
+      در این راهنما یاد می‌گیریم چطور <b>Laravel Boost</b> را نصب و پیکربندی کنیم تا
+      <b>Claude Code</b> بتواند هوشمندانه <b>دیباگ</b> کند، کد را با نسخه‌ی واقعیِ پکیج‌هایت بنویسد و
+      به مستندات و ابزارهای پروژه دسترسی پیدا کند — همه از طریقِ یک سرورِ <b>MCP</b>.
+    </p>
+    <div class="quote">«<span class="en">Context</span> یعنی <b>همه‌ی</b> داده‌ها و دانشی که به AI می‌دهیم: خودِ چت و تاریخچه‌اش، فایل‌هایی که نشانش می‌دهیم، و سرورهای MCP که نصب می‌کنیم.»</div>
+  </div>
+
+  <!-- CONTEXT -->
+  <h2><span class="num">۱</span> «<span class="en">Context</span>» دقیقاً یعنی چه؟</h2>
+  <p>
+    قبل از Boost باید بفهمیم Claude Code تصمیم‌هایش را بر اساسِ چه چیزی می‌گیرد. <span class="en">Context</span> از چند منبع تشکیل می‌شود:
+  </p>
+  <div class="figure">
+    <div class="tree-top">
+      <div class="node accent" style="min-width:220px"><b>Context دستیار</b><small>everything the AI knows</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="tree-branches">
+      <div class="node"><b>۱) چت و تاریخچه</b><small>chat history</small></div>
+      <div class="node"><b>۲) فایل‌های پروژه</b><small>revealed files</small></div>
+      <div class="node"><b>۳) نشان‌دادنِ صریح</b><small>@mentions</small></div>
+      <div class="node green"><b>۴) سرورهای MCP</b><small>Boost adds these</small></div>
+    </div>
+    <div class="cap">کارِ <b>Laravel Boost</b> پروراندنِ منبعِ چهارم است: <b>سرورهای MCP</b> با دانش و ابزارِ مخصوصِ لاراول</div>
+  </div>
+
+  <!-- WHAT BOOST DOES -->
+  <h2><span class="num">۲</span> Laravel Boost چه می‌کند؟ (سه ستون)</h2>
+  <div class="figure">
+    <div class="flow">
+      <div class="node green"><b>راهنماهای پویا</b><small>dynamic guidelines</small></div>
+      <div class="node amber"><b>سرور MCP + مهارت‌ها</b><small>tools &amp; skills</small></div>
+      <div class="node accent"><b>دسترسی به مستنداتِ روز</b><small>search docs</small></div>
+    </div>
+    <div class="cap">Boost کدبیس را اسکن می‌کند و این سه را به‌صورتِ خودکار فراهم می‌کند</div>
+  </div>
+
+  <h3>الف) راهنماهای پویا (Dynamic Guidelines)</h3>
+  <p>
+    Boost کدبیس را اسکن می‌کند و پکیج‌های نصب‌شده را تشخیص می‌دهد
+    (مثلِ <span class="en">Laravel</span>، <span class="en">Tailwind</span>،
+    <span class="en">PHP</span>) و برای هرکدام <b>راهنمای مخصوص و به‌روز</b> تولید می‌کند —
+    بدونِ هیچ تنظیمِ دستی. مثلاً تفاوتِ <span class="en">Tailwind v3</span> و
+    <span class="en">Tailwind v4</span> را می‌داند و جلویِ کدِ منسوخ را می‌گیرد.
+  </p>
+
+  <h3>ب) سرور MCP و مهارت‌ها (Skills)</h3>
+  <p>
+    سرورِ MCP به Claude Code دانش و قابلیتِ واقعی می‌دهد. کنارش «مهارت‌ها» (Skills) هم هستند —
+    فایل‌های راهنمایی که فقط وقتی موضوعِ کار به آن حوزه مربوط شود بار می‌شوند (مثلاً مهارتِ نوشتنِ تست با Pest).
+  </p>
+
+  <h3>ج) دسترسی به مستنداتِ نسخه‌ی درست</h3>
+  <p>
+    Claude Code به‌جای حدس‌زدن، مستقیماً مستنداتِ <b>همان نسخه‌ای</b> که در پروژه نصب شده را می‌خواند.
+  </p>
+
+  <hr>
+
+  <!-- INSTALL -->
+  <h2><span class="num">۳</span> نصب گام‌به‌گام</h2>
+
+  <h3>قدم ۱ — نصبِ پکیج</h3>
+  <p>پکیجِ Boost را با <b>Composer</b> به‌صورتِ یک وابستگیِ توسعه (<span class="en">dev</span>) نصب کن:</p>
+  <pre><code>composer require laravel/boost --dev</code></pre>
+  <p>برای اطمینان از نصب:</p>
+  <pre><code>composer show | grep boost</code></pre>
+  <p>این کار فقط کدِ پکیج را داخلِ <code>vendor/</code> می‌آورد و چند دستورِ جدیدِ <b>Artisan</b> در اختیارت می‌گذارد. در این مرحله هنوز هیچ فایلِ تنظیماتی ساخته نشده و Claude Code هنوز از Boost خبر ندارد.</p>
+
+  <div class="card key">
+    <b>دستورهای Artisan که Boost اضافه می‌کند:</b>
+    <table style="margin-bottom:0">
+      <tr><th>دستور</th><th>کاری که می‌کند</th></tr>
+      <tr><td><code>boost:install</code></td><td>Boost را برای پروژه راه‌اندازی می‌کند (ویزاردِ نصب)</td></tr>
+      <tr><td><code>boost:mcp</code></td><td>پلِ ارتباطیِ بین پروژه و AI را اجرا می‌کند (سرورِ MCP)</td></tr>
+      <tr><td><code>boost:update</code></td><td>راهنماها را با آخرین تغییراتِ پکیج‌ها به‌روز می‌کند</td></tr>
+      <tr><td><code>boost:add-skill</code></td><td>یک Skill جدید از GitHub اضافه می‌کند</td></tr>
+      <tr><td><code>boost:list-skills</code></td><td>لیستِ Skillهای موجود در پروژه را نشان می‌دهد</td></tr>
+    </table>
+  </div>
+
+  <h3>قدم ۲ — اجرای ویزاردِ نصب</h3>
+  <pre><code>php artisan boost:install</code></pre>
+  <p>یک ویزاردِ تعاملی اجرا می‌شود و چند سؤال می‌پرسد:</p>
+  <ol class="steps">
+    <li><b>نصبِ Herd MCP؟</b> یعنی «آیا یک ابزارِ کمکی بدهیم که AI بهتر با محیطِ لوکالِ تو (Herd) کار کند؟» — فعلاً <code>yes</code>.</li>
+    <li><b>از چه ادیتوری استفاده می‌کنی؟</b> هرچه مربوط است را انتخاب کن (مثلاً VS Code).</li>
+    <li><b>چه دستیاری (Agent) استفاده می‌کنی؟</b> اینجا فقط <b>Claude Code</b> را انتخاب می‌کنیم.</li>
+  </ol>
+
+  <div class="note">
+    <b>توجه:</b> Boost از چند دستیار پشتیبانی می‌کند (Claude Code، Codex، Cursor، Gemini، Junie و…).
+    در این راهنما همه‌چیز را بر پایه‌ی <b>Claude Code</b> پیش می‌بریم؛ پس در این مرحله فقط Claude Code را تیک بزن.
+  </div>
+
+  <p>بعد از پاسخ به سؤال‌ها، Boost بر اساسِ پکیج‌های نصب‌شده‌ی پروژه چند فایل می‌سازد:</p>
+  <table>
+    <tr><th>فایل / پوشه</th><th>چیست</th></tr>
+    <tr><td><code>.mcp.json</code></td><td>به Claude Code می‌گوید «برای وصل‌شدن به Boost، این دستور را اجرا کن: <code>php artisan boost:mcp</code>».</td></tr>
+    <tr><td><code>CLAUDE.md</code></td><td>راهنماهای خودکار، متناسب با نسخه‌ی دقیقِ پکیج‌های پروژه (Laravel، Tailwind، PHP و…).</td></tr>
+    <tr><td><code>.ai/guidelines/</code></td><td>محلِ راهنماهای خاصِ پروژه‌ی خودت (که Boost هنگامِ آپدیت با گایدلاین‌هایش ادغام می‌کند).</td></tr>
+    <tr><td><code>.ai/skills/</code></td><td>مهارت‌های (Skills) قابلِ بارگذاریِ موضوعی.</td></tr>
+  </table>
+
+  <div class="note">
+    <b>نکته‌ی مهم درباره‌ی CLAUDE.md:</b> فایلی که Boost می‌سازد، با هر بار <code>php artisan boost:update</code>
+    دوباره از صفر تولید می‌شود (چون از روی پکیج‌های فعلی استخراج می‌شود). پس اگر دستی ادیتش کنی، تغییراتت از بین می‌رود.
+    قواعدِ خاصِ پروژه‌ی خودت (قواعدِ بیزینسی، معماریِ دلخواه و…) را به‌صورتِ فایل‌های <code>.md</code> در پوشه‌ی
+    <code>.ai/guidelines/</code> بنویس؛ این‌ها در آپدیتِ بعدی پاک نمی‌شوند.
+  </div>
+
+  <hr>
+
+  <!-- MCP CONCEPT -->
+  <h2><span class="num">۴</span> یک مفهومِ پایه: MCP چیست؟</h2>
+  <p>
+    <b>MCP</b> مخفّفِ <span class="en">Model Context Protocol</span> است؛ یک «پروتکلِ ارتباطیِ استاندارد» —
+    دقیقاً مثلِ پورتِ <b>USB</b> روی کامپیوتر. خودش هیچ قابلیتی اضافه نمی‌کند؛ فقط راهی استاندارد
+    فراهم می‌کند که یک «سرور» بتواند به Claude Code وصل شود و چیزهایی در اختیارش بگذارد.
+    Laravel Boost دقیقاً یکی از همین سرورهاست (همان چیزی که با <code>php artisan boost:mcp</code> بالا می‌آید).
+  </p>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>Claude Code</b><small>AI agent</small></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>پروتکل MCP</b><small>standard bridge</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>سرورِ Laravel Boost</b><small>boost:mcp</small></div>
+    </div>
+    <div class="cap">MCP مثلِ یک <b>پریزِ استاندارد</b> است؛ Boost ابزارهای لاراولی را از این پریز به دستیار می‌رساند</div>
+  </div>
+
+   <p>وقتی این سرور وصل می‌شود، دو نوع چیز در اختیارِ Claude Code می‌گذارد:</p>
+
+  <div class="split">
+    <div class="col good">
+      <h4>🔧 ابزارها (MCP Tools)</h4>
+      <p style="margin:6px 0">توابعِ واقعی و قابلِ اجرا که داخلِ پکیج <code>vendor/laravel/boost/</code> تعریف شده‌اند و سرورِ MCP آن‌ها را در معرضِ Claude Code قرار می‌دهد. مثل:</p>
+      <ul>
+        <li><code>search-docs</code> — جست‌وجوی مستنداتِ به‌روزِ لاراول</li>
+        <li><code>tinker</code> — اجرای کدِ PHP</li>
+        <li><code>database-query</code> — کوئریِ خواندنی از دیتابیس</li>
+        <li><code>list-routes</code> — لیستِ روت‌ها</li>
+      </ul>
+    </div>
+    <div class="col bad" style="background:var(--card2);border-color:var(--line)">
+      <h4 style="color:var(--amber)">📄 مهارت‌ها (Skills)</h4>
+      <p style="margin:6px 0">برخلافِ ابزارها قابلِ اجرا نیستند؛ فایل‌های <code>.md</code> هستند در <code>.ai/skills/</code> که فقط
+      وقتی موضوعِ کار به آن حوزه مربوط شود بار می‌شوند (مثلِ مهارتِ نوشتنِ کامپوننتِ Livewire یا تستِ Pest).</p>
+      <p style="margin:6px 0">دلیلِ این کار: <b>کم‌نگه‌داشتنِ حجمِ <span class="en">Context</span></b> — برخلافِ <code>CLAUDE.md</code>
+      که همیشه در حافظه است.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- install vs mcp -->
+  <h2><span class="num">۵</span> تفاوتِ <span class="en">boost:install</span> و <span class="en">boost:mcp</span></h2>
+  <table>
+    <tr><th>دستور</th><th>کاری که می‌کند</th></tr>
+    <tr><td><code>boost:install</code></td><td>فایل‌ها، config و ابزارها را داخلِ پروژه <b>نصب</b> می‌کند. AI هنوز از آن‌ها خبر ندارد.</td></tr>
+    <tr><td><code>boost:mcp</code></td><td>یک <b>سرورِ MCP زنده</b> اجرا می‌کند که AI از طریقِ آن به پروژه وصل می‌شود.</td></tr>
+  </table>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>boost:install</b><small>فایل‌های راهنما و تنظیمات را در پروژه نصب می‌کند</small></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>boost:mcp</b><small>پلِ ارتباطیِ زنده بین پروژه و دستیار را اجرا می‌کند</small></div>
+    </div>
+    <div class="cap">اول با <b>install</b> ابزارها را نصب می‌کنی؛ بعد <b>mcp</b> آن‌ها را در اختیارِ دستیار قرار می‌دهد</div>
+  </div>
+
+  <div class="note">
+    <b>نکته‌ی کلیدی برای Claude Code:</b> لازم نیست <code>boost:mcp</code> را خودت دستی در یک ترمینالِ جدا روشن نگه داری.
+    چون آدرسش در <code>.mcp.json</code> ثبت شده، <b>خودِ Claude Code</b> هر بار که یک سشنِ جدید با دستورِ <code>claude</code>
+    در آن پروژه باز می‌کنی، این سرور را به‌صورتِ خودکار در پس‌زمینه اجرا می‌کند.
+  </div>
+
+  <p>اگر Claude Code به‌صورتِ خودکار تشخیصش نداد، می‌توانی دستی ثبتش کنی:</p>
+  <pre><code>claude mcp add -s local -t stdio laravel-boost php artisan boost:mcp</code></pre>
+
+  <p>برای تأییدِ اتصال، داخلِ یک سشنِ Claude Code:</p>
+  <pre><code>claude mcp list</code></pre>
+  <p>باید <code>laravel-boost</code> را در خروجی ببینی. داخلِ Claude Code هم با دستورِ <code>/mcp</code>
+  وضعیتِ سرورها <span class="green-dot"></span> را می‌بینی (و در صورتِ نیاز می‌توانی غیرفعالش کنی).</p>
+
+  <hr>
+
+  <!-- mcp.json -->
+  <h2><span class="num">۶</span> فایلِ <code>.mcp.json</code> — نقشه‌ی راهِ Claude Code</h2>
+  <p>این فایل در واقع به Claude Code (یا VS Code) می‌گوید: «اگر خواستی Laravel Boost MCP را اجرا کنی، این‌طوری اجرایش کن.» نمونه:</p>
+  <pre><code>{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}</code></pre>
+  <div class="card explain">
+    <b>این فایل خط‌به‌خط چه می‌گوید؟</b>
+    <ul>
+      <li><code>"command": "php"</code> — «از این PHP استفاده کن» (روی ویندوز/Laragon ممکن است مسیرِ کاملِ <code>php.exe</code> باشد).</li>
+      <li><code>"args": ["artisan", "boost:mcp"]</code> — «این دستور را اجرا کن: <code>php artisan boost:mcp</code>» (داخلِ همین پروژه‌ی لاراول).</li>
+    </ul>
+  </div>
+
+  <h3>دو مدلِ تنظیمِ MCP در Claude Code</h3>
+  <div class="split">
+    <div class="col bad" style="background:var(--card2);border-color:var(--line)">
+      <h4 style="color:var(--accent2)">claude mcp add (دینامیک / شخصی)</h4>
+      <ul>
+        <li>فقط در تنظیماتِ داخلیِ Claude ذخیره می‌شود</li>
+        <li>با <code>/mcp</code> دیده می‌شود ✅</li>
+        <li>در فایلِ پروژه (<code>.mcp.json</code>) چیزی ثبت نمی‌شود ❌</li>
+        <li>اگر پروژه را جای دیگر ببری از بین می‌رود</li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h4>.mcp.json (پروژه‌ای / دائمی)</h4>
+      <ul>
+        <li>داخلِ خودِ پروژه ذخیره می‌شود</li>
+        <li>قابلِ اشتراک با تیم است</li>
+        <li>VS Code / Cursor هم همان MCPها را می‌شناسند</li>
+        <li>هرکس پروژه را باز کند همان ابزارها را دارد</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.9em">پس سراغِ <code>.mcp.json</code> برو وقتی می‌خواهی پروژه را با بقیه share کنی یا تنظیمات فقط مالِ خودت نباشد.</p>
+
+  <hr>
+
+  <!-- DEMOS -->
+  <h2><span class="num">۷</span> دو دموی عملی از قدرتِ Boost</h2>
+
+  <h3>دموی ۱ — رفعِ خودکارِ باگ از روی لاگ‌ها</h3>
+  <p>مدرّس عمداً در کنترلر خطا گذاشت، سپس به Claude Code گفت:</p>
+  <div class="prompt-box">
+    <span class="label">درخواست به Claude Code:</span>
+    The last time I loaded the home page, an error was thrown.
+    I'd like you to read the application logs and fix the bug.
+  </div>
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node accent"><b>Claude لاگ‌های برنامه را می‌خواند</b><small>via MCP</small></div>
+      <span class="arrow">↓</span>
+      <div class="node red"><b>یک خطای عمدی در HomeController پیدا می‌کند</b><small>deliberate throw</small></div>
+      <span class="arrow">↓</span>
+      <div class="node green"><b>خطِ مشکل‌دار را اصلاح و باگ را رفع می‌کند</b><small>fixed ✅</small></div>
+    </div>
+    <div class="cap">بدونِ اینکه خودت لاگ را باز کنی، دستیار علتِ خطا را پیدا و اصلاح می‌کند</div>
+  </div>
+
+  <h3>دموی ۲ — کشفِ مسیرها (Routes)</h3>
+  <div class="prompt-box">
+    <span class="label">درخواست به Claude Code:</span>
+    What routes are available in my application?
+  </div>
+  <div class="figure">
+    <div class="flow">
+      <div class="node accent"><b>درخواستِ شما</b></div>
+      <span class="arrow">←</span>
+      <div class="node amber"><b>ابزارِ list-routes از MCP</b></div>
+      <span class="arrow">←</span>
+      <div class="node green"><b>فهرستِ کاملِ مسیرها ✅</b><small>no manual scan</small></div>
+    </div>
+    <div class="cap">بدونِ گشتنِ دستیِ فایل‌ها، اطلاعاتِ کاملِ مسیرها را می‌گیری</div>
+  </div>
+
+  <hr>
+
+  <!-- BEFORE / AFTER -->
+  <h2><span class="num">۸</span> با Boost در برابرِ بدونِ Boost</h2>
+  <div class="split">
+    <div class="col bad">
+      <h4>❌ بدونِ Boost</h4>
+      <ul>
+        <li>AI باید لاگ را از تو بخواهد</li>
+        <li>ممکن است کدِ قدیمی / منسوخ پیشنهاد دهد</li>
+        <li>از ساختارِ پروژه فقط حدس می‌زند</li>
+        <li>بیشتر فقط «توضیح» می‌دهد</li>
+      </ul>
+    </div>
+    <div class="col good">
+      <h4>✅ با Boost</h4>
+      <ul>
+        <li>لاگِ سرور و مرورگر را مستقیم می‌خواند</li>
+        <li>با نسخه‌ی فعلیِ پکیج‌ها کد می‌زند</li>
+        <li>ساختارِ پروژه را می‌فهمد و تحلیل می‌کند</li>
+        <li>کد می‌زند، لاگ می‌خواند، باگ fix می‌کند</li>
+      </ul>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>قابلیت</th><th>چه‌چیزی فراهم می‌کند</th></tr>
+    <tr><td>راهنماهای پویا</td><td>best practiceِ مخصوصِ هر پکیجِ نصب‌شده</td></tr>
+    <tr><td>سرور MCP</td><td>دانش و ابزارِ واقعی برای دستیار</td></tr>
+    <tr><td><code>search-docs</code></td><td>مستنداتِ به‌روزِ نسخه‌ی درست</td></tr>
+    <tr><td>خواندنِ لاگ</td><td>دیباگِ خودکار از روی خطاهای واقعی</td></tr>
+    <tr><td><code>list-routes</code></td><td>کشفِ مسیرها بدونِ اسکنِ دستی</td></tr>
+  </table>
+
+  <hr>
+
+  <!-- WORKFLOW SUMMARY -->
+  <h2><span class="num">🔄</span> جمع‌بندیِ گردشِ کار</h2>
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node accent"><b>۱) نصبِ پکیج</b><small>composer require laravel/boost --dev</small></div>
+      <span class="arrow">↓</span>
+      <div class="node amber"><b>۲) اجرای ویزارد (انتخابِ Claude Code)</b><small>php artisan boost:install</small></div>
+      <span class="arrow">↓</span>
+      <div class="node green"><b>۳) ساختِ .mcp.json و CLAUDE.md</b><small>auto-generated</small></div>
+      <span class="arrow">↓</span>
+      <div class="node green"><b>۴) هر بار «claude» → اجرای خودکارِ boost:mcp</b><small>tools &amp; skills ready ✅</small></div>
+    </div>
+    <div class="cap">راه‌اندازی <b>یک‌بار</b> است؛ بعد از آن هر بار Claude Code را در پروژه باز کنی، خودش سرورِ Boost را صدا می‌زند</div>
+  </div>
+
+  <!-- SUMMARY -->
+  <h2><span class="num">✦</span> خلاصه‌ی یک‌خطی</h2>
+  <div class="card">
+    <p>
+      پکیجِ <span class="en">laravel/boost</span> را با Composer نصب کن <b style="color:var(--green)">←</b>
+      ویزاردِ <code>boost:install</code> را اجرا کن و <b>Claude Code</b> را انتخاب کن <b style="color:var(--green)">←</b>
+      Boost خودش <code>.mcp.json</code> و <code>CLAUDE.md</code> را می‌سازد <b style="color:var(--green)">←</b>
+      از آن به بعد، هر بار <code>claude</code> را در پروژه باز کنی، دستیار به لاگ‌ها، روت‌ها و مستنداتِ به‌روز دسترسی دارد.
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

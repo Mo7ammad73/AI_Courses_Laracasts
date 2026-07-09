@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای کامل فارسی: Command و Skill در Claude Code</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --card:#1c2230; --line:#2d3748;
+    --txt:#e6edf3; --muted:#9aa6b2; --accent:#7c5cff; --accent2:#22d3ee;
+    --red:#ef4444; --green:#22c55e; --amber:#f59e0b; --blue:#3b82f6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:Vazirmatn,Tahoma,sans-serif; line-height:2; font-size:17px;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:24px 20px 80px}
+  code,.mono{font-family:"Fira Code",Consolas,monospace; direction:ltr; unicode-bidi:embed}
+  code{background:#0b0f17; color:var(--accent2); padding:2px 7px; border-radius:6px; font-size:.9em}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#1a1530,#101826);
+    border:1px solid var(--line); border-radius:20px; padding:34px 30px; margin-bottom:30px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{content:""; position:absolute; left:-60px; top:-60px; width:200px; height:200px;
+    background:radial-gradient(circle,rgba(124,92,255,.35),transparent 70%);}
+  .badge{display:inline-block; background:var(--accent); color:#fff; font-size:.8rem;
+    padding:5px 14px; border-radius:999px; margin-bottom:14px; font-weight:700}
+  .hero h1{margin:.2em 0; font-size:2rem; line-height:1.5}
+  .hero .meta{color:var(--muted); font-size:.95rem; display:flex; gap:18px; flex-wrap:wrap; margin-top:10px}
+  .hero .meta span{display:inline-flex; gap:6px; align-items:center}
+
+  /* CARDS */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:22px 0}
+  .card.tip{border-right:5px solid var(--green)}
+  .card.warn{border-right:5px solid var(--amber)}
+  .card.info{border-right:5px solid var(--blue)}
+  .card h3{margin-top:0}
+
+  h2{font-size:1.5rem; margin-top:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px}
+  .num{flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:var(--accent);
+    color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem}
+
+  /* FIGURE / DIAGRAM */
+  .figure{background:#0b0f17; border:1px dashed var(--line); border-radius:14px; padding:26px 18px; margin:22px 0}
+  .cap{color:var(--muted); font-size:.85rem; text-align:center; margin-top:14px}
+  .cap b{color:var(--accent2)}
+
+  .node{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg2); border:2px solid var(--line); border-radius:12px; padding:12px 18px; min-width:120px; text-align:center; font-weight:700}
+  .node small{font-weight:400; color:var(--muted); direction:ltr; font-size:.78rem; margin-top:3px}
+  .node.red{border-color:var(--red); background:rgba(239,68,68,.1)}
+  .node.green{border-color:var(--green); background:rgba(34,197,94,.1)}
+  .node.amber{border-color:var(--amber); background:rgba(245,158,11,.1)}
+  .node.blue{border-color:var(--blue); background:rgba(59,130,246,.1)}
+  .node.purple{border-color:var(--accent); background:rgba(124,92,255,.12)}
+
+  .flow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .flow.vert{flex-direction:column}
+  .arrow{color:var(--accent2); font-size:1.6rem; font-weight:800; line-height:1}
+  .arrow.down{transform:rotate(90deg)}
+
+  /* tree / overview map */
+  .tree-top{display:flex; justify-content:center}
+  .tree-branches{display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:18px; position:relative}
+  .connector{height:18px; width:2px; background:var(--line); margin:0 auto}
+
+  /* split compare */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:680px){.split{grid-template-columns:1fr} h2{font-size:1.3rem}}
+  .col{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .col h4{margin:0 0 8px; display:flex; gap:8px; align-items:center}
+  .col.red h4{color:var(--red)} .col.green h4{color:var(--green)}
+  .col.blue h4{color:var(--blue)}
+  .col ul{margin:8px 0 0; padding-right:18px}
+
+  table{width:100%; border-collapse:collapse; margin:18px 0; overflow:hidden; border-radius:12px}
+  th,td{border:1px solid var(--line); padding:12px 14px; text-align:right}
+  th{background:var(--bg2); color:var(--accent2)}
+  tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+  /* steps */
+  .steps{counter-reset:s; list-style:none; padding:0; margin:0}
+  .steps>li{position:relative; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 64px 16px 18px; margin:14px 0}
+  .steps>li::before{counter-increment:s; content:counter(s); position:absolute; right:16px; top:16px;
+    width:34px; height:34px; background:var(--accent2); color:#04222b; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:800}
+  .steps>li b{color:var(--accent2)}
+
+  pre{background:#05080e; border:1px solid var(--line); border-radius:12px; padding:16px;
+    overflow-x:auto; direction:ltr; text-align:left}
+  pre code{background:none; color:#cdd9e5; padding:0}
+  .tok-key{color:#ff7b72} .tok-str{color:#a5d6ff} .tok-com{color:#8b949e} .tok-fn{color:#d2a8ff}
+
+  .pill{display:inline-block; background:var(--bg2); border:1px solid var(--line); border-radius:999px;
+    padding:3px 12px; font-size:.82rem; margin:3px 2px}
+  .kbd{background:#05080e; border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-family:monospace; direction:ltr}
+  footer{margin-top:60px; text-align:center; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:24px}
+  a{color:var(--accent2)}
+
+  /* usage box: "what to type to run the skill" */
+  .usage{background:rgba(34,197,94,.08); border:1px solid var(--green); border-radius:10px;
+    padding:10px 12px; margin:12px 0 0; font-size:.92rem; line-height:1.9}
+  .usage code{color:#7ee787; display:inline-block; margin-top:4px}
+  .usage .lbl{color:var(--green); font-weight:700}
+
+  /* table of contents */
+  .toc{background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:18px 22px; margin:22px 0}
+  .toc h3{margin:0 0 10px}
+  .toc ol{margin:0; padding-right:22px; columns:2; column-gap:26px}
+  @media(max-width:680px){.toc ol{columns:1}}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>راهنمای کامل Command و Skill در Claude Code</h1>
+  </header>
+
+  <!-- WHAT IS THIS ABOUT -->
+  <section class="card info">
+    <h3>📌 این راهنما درباره‌ی چیست؟</h3>
+    <p>
+      در این راهنما یاد می‌گیریم که <b>Command (دستور)</b> و <b>Skill (مهارت)</b> در Claude Code چه هستند،
+      چه فرقی با هم دارند و چطور هرکدام را بسازیم. یک Command یک «میان‌بُر» برای یک درخواست تکراری است؛
+      اما یک Skill یک «راهنمای میدانی» (Field Guide) است که قوانین و روش کار تیم شما را به هوش مصنوعی
+      آموزش می‌دهد تا Claude دقیقاً مطابق با عادت‌ها و استانداردهای شما رفتار کند.
+    </p>
+    <p>
+      این نسخه‌ی نهایی، محتوای راهنمای تصویری درس را با یادداشت‌های تکمیلی و مثال‌های بیشتر ادغام کرده تا یک مرجع کامل و یک‌دست داشته باشی.
+    </p>
+  </section>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h3>🗺️ فهرست مطالب</h3>
+    <ol>
+      <li><a href="#s1">دستور (Command) چیست؟</a></li>
+      <li><a href="#s2">Command در برابر Skill</a></li>
+      <li><a href="#s3">Skill یعنی چه و چرا لازم است؟</a></li>
+      <li><a href="#s4">ساختار فایل یک Skill</a></li>
+      <li><a href="#s5">Skill را کجا بسازیم؟</a></li>
+      <li><a href="#s6">چطور Claude یک Skill را پیدا می‌کند؟</a></li>
+      <li><a href="#s7">چرا <code>description</code> مهم‌ترین بخش است؟</a></li>
+      <li><a href="#s8">کارگاه عملی: ساختن اولین Skill</a></li>
+      <li><a href="#s9">نکات طلایی و اشتباهات رایج</a></li>
+      <li><a href="#s10">برگه‌ی تقلب و جمع‌بندی</a></li>
+    </ol>
+  </nav>
+
+  <!-- OVERVIEW MAP -->
+  <h2><span class="num">★</span> نقشه‌ی کلی</h2>
+  <div class="figure">
+    <div class="tree-top">
+      <div class="node purple">Claude Code<small>command &amp; skill</small></div>
+    </div>
+    <div class="connector"></div>
+    <div class="tree-branches">
+      <div class="node blue">۱) Command<small>میان‌بُرِ پرامپت</small></div>
+      <div class="node amber">۲) Skill<small>راهنمای میدانی</small></div>
+      <div class="node green">۳) کشف خودکار<small>discovery</small></div>
+      <div class="node red">۴) کارگاه عملی<small>workshop</small></div>
+    </div>
+    <div class="cap"><b>مسیر یادگیری:</b> ابتدا Command را می‌فهمیم، سپس Skill و فرقشان، بعد ساختار و نحوه‌ی فعال‌شدن، و در پایان چند Skill واقعی می‌سازیم.</div>
+  </div>
+
+  <!-- 1. COMMAND -->
+  <h2 id="s1"><span class="num">۱</span> دستور (Command) چیست؟</h2>
+  <p>
+    <b>Command</b> راهی سریع برای انجام کارهای رایج است. به‌جای اینکه هر بار یک درخواست طولانی بنویسی،
+    با یک دستور کوتاه که با علامت <code>/</code> (اسلش) شروع می‌شود، کارت را انجام می‌دهی.
+    به‌طور کلی دو دسته داریم:
+  </p>
+
+  <div class="split">
+    <div class="col blue">
+      <h4>🔹 دستورهای آماده (Built-in)</h4>
+      <p>از قبل در Claude Code وجود دارند. کافیست <code>/</code> را تایپ کنی تا لیستشان ظاهر شود.</p>
+    </div>
+    <div class="col green">
+      <h4>🔸 دستورهای سفارشی (Custom)</h4>
+      <p>خودت آن‌ها را می‌سازی؛ کافیست یک فایل <code>.md</code> در پوشه‌ی <code>.claude/commands/</code> بگذاری.</p>
+    </div>
+  </div>
+
+  <h3>دستورهای آماده‌ی پرکاربرد</h3>
+  <table>
+    <thead><tr><th>دستور</th><th>کاری که انجام می‌دهد</th></tr></thead>
+    <tbody>
+      <tr><td><code>/help</code></td><td>نمایش راهنما و لیست دستورها</td></tr>
+      <tr><td><code>/clear</code></td><td>پاک کردن حافظه‌ی گفتگو و شروع تازه</td></tr>
+      <tr><td><code>/config</code></td><td>باز کردن صفحه‌ی تنظیمات</td></tr>
+      <tr><td><code>/init</code></td><td>ساختن فایل <code>CLAUDE.md</code> برای پروژه</td></tr>
+      <tr><td><code>/model</code></td><td>تغییر مدل مورد استفاده</td></tr>
+    </tbody>
+  </table>
+  <div class="card tip">
+    💡 <b>مثال ساده:</b> فقط کافیست تایپ کنی <code>/clear</code> و Enter بزنی تا گفتگو از نو شروع شود.
+  </div>
+
+  <h3>ساختن یک دستور سفارشی</h3>
+  <p>جذاب‌ترین بخش اینجاست! اسم فایل، همان اسم دستور می‌شود. دو مثال:</p>
+
+  <p><b>مثال ۱ — یک دستور ساده برای اجرای تست‌ها.</b> فایل <code>.claude/commands/test.md</code> را بساز:</p>
+  <pre><code>Run all project tests and report errors in a summary.</code></pre>
+  <p>حالا هر وقت تایپ کنی <code>/test</code> همین درخواست اجرا می‌شود. 🎉</p>
+
+  <p><b>مثال ۲ — دستوری که ورودی می‌گیرد.</b> با کلمه‌ی کلیدی <code>$ARGUMENTS</code> می‌توانی به دستورت ورودی بدهی. فایل <code>.claude/commands/explain.md</code>:</p>
+  <pre><code>Explain the following code file in simple language:
+$ARGUMENTS</code></pre>
+  <p>حالا می‌توانی بنویسی <code>/explain src/app.js</code> و Claude همان فایل را برایت توضیح می‌دهد.</p>
+
+  <ol class="steps">
+    <li><b>پوشه را بساز:</b> پوشه‌ی <span class="mono">.claude/commands/</span> را در ریشه‌ی پروژه بساز.</li>
+    <li><b>فایل بساز:</b> یک فایل <span class="mono">.md</span> مثلاً <span class="mono">review.md</span> بساز.</li>
+    <li><b>دستور را بنویس:</b> داخل فایل، کاری که می‌خواهی Claude انجام دهد را بنویس.</li>
+    <li><b>اجرا کن:</b> در Claude Code تایپ کن <span class="mono">/review</span> و لذت ببر! 🙌</li>
+  </ol>
+
+  <div class="card info">
+    ✅ <b>نکته‌ی محل قرارگیری:</b> اگر فایل را در <code>~/.claude/commands/</code> (خانه‌ی کاربر) بگذاری،
+    آن دستور در <b>همه‌ی پروژه‌هایت</b> در دسترس است؛ اگر در <code>.claude/commands/</code> داخل پروژه بگذاری،
+    فقط مخصوص همان پروژه است.
+  </div>
+
+  <!-- 2. COMMAND VS SKILL -->
+  <h2 id="s2"><span class="num">۲</span> Command در برابر Skill</h2>
+  <p>
+    این دو شبیه به نظر می‌رسند ولی کارکرد متفاوتی دارند. یک سناریوی واقعی فرق آن‌ها را روشن می‌کند:
+  </p>
+  <div class="card tip">
+    <b>✅ Command مثل «دکمه‌ی آسانسور» است:</b><br>
+    تا خودت دکمه رو فشار ندی، آسانسور هیچ کاری نمی‌کنه. خودت تصمیم می‌گیری کی بزنی و دقیقاً می‌دونی چکار می‌کنه. Command هم همین‌طوره: تو با تایپ <code>/</code> خودت مشخص می‌کنی کی اجرا بشه.
+  </div>
+  <div class="card info">
+    <b>✅ Skill مثل «یادداشت روی یخچال» است:</b><br>
+    یک یادداشت روی یخچال می‌چسبانید: «همیشه شیر را بعد از استفاده سر جایش بگذار». حالا هر کسی یخچال را باز کند، خودش این یادداشت را می‌بیند و طبق آن عمل می‌کند — بدون اینکه شما به کسی بگویید. در Claude Code، Skill هم همین است: شما یک فایل <code>SKILL.md</code> می‌نویسید (مثلاً «همیشه متن‌ها را کوتاه و خلاصه بنویس») و از آن به بعد، خود Claude تشخیص می‌دهد کی از این قانون استفاده کند. <b>بدون اینکه شما چیزی بگویید.</b>
+  </div>
+
+  <div class="card tip">
+    <b>💡 جمله‌ی کلیدی:</b> Command = دکمه‌ای که خودت می‌زنی تا یک کار مشخص انجام شود. Skill = یادداشتی که قوانین کار تیم را به Claude آموزش می‌دهد تا خودش موقع نیاز از آن استفاده کند.
+  </div>
+
+  <div class="usage">
+    <span class="lbl">▶️ بعد از ساختن فایل Skill، Claude خودکار آن را تشخیص می‌دهد. مثلاً اگر بنویسی:</span><br>
+    <code>proofread this text: Helloo, how are you? Im fine thank you.</code><br>
+    <span>Claude می‌فهمد باید از Skill مربوط به تصحیح متن استفاده کند، بدون اینکه اسمش را بیاوری.</span>
+  </div>
+
+  <!-- 3. WHAT IS A SKILL -->
+  <h2 id="s3"><span class="num">۳</span> Skill یعنی چه و چرا لازم است؟</h2>
+  <p>
+    <b>Skill (مهارت)</b> یک یادداشتِ آماده است که از قبل می‌نویسی تا Claude یک کار را <b>دقیقاً به روش تو</b> انجام دهد.
+    یک مثال از زندگی واقعی:
+  </p>
+  <div class="card info">
+    🍵 فکر کن یک دستیار داری. به او یک <b>کاغذ یادداشت</b> می‌دهی و می‌نویسی:
+    «هر وقت خواستی برایم چای بریزی، اول قند را کنار فنجان بگذار، بعد چای را کم‌رنگ بریز.»
+    از این به بعد دستیار هر بار چای می‌ریزد، خودش این یادداشت را می‌خواند و دقیقاً همان‌طور عمل می‌کند.
+    Skill هم دقیقاً همین است؛ فقط برای کارهای Claude.
+  </div>
+  <p>
+    حالا که با مثالِ آن «کاغذِ یادداشت» ایده‌ی کلیِ Skill دستت آمد، بیا ببینیم همین یادداشت در دنیای Claude دقیقاً چه شکلی است.
+    خبر خوب این است که خیلی ساده‌تر از چیزی است که فکرش را می‌کنی:
+    از نظر فنی، یک Skill فقط یک <b>فایل متنی ساده</b> به اسم <code>SKILL.md</code> است. همین! نه برنامه‌نویسی، نه نصب چیز پیچیده‌ای.
+  </p>
+
+  <h3>چرا به Skill نیاز داریم؟</h3>
+  <p>تصور کن هر بار باید این درخواست طولانی را تایپ کنی:</p>
+  <pre><code>When you write me a text,
+  please keep it short,
+  simple,
+  and end with an emoji.</code></pre>
+  <p>این خسته‌کننده است و ممکن است هر بار یک تکه‌اش را فراموش کنی.</p>
+  <div class="card tip">
+    ✅ <b>فایده‌ی اصلی:</b> با Skill این قوانین را <b>یک‌بار</b> می‌نویسی. بعد از آن کافی است بگویی «یک متن بنویس»
+    و Claude خودش همه‌ی قوانین تو را رعایت می‌کند — بدون تکرار و بدون فراموشی.
+  </div>
+
+  <!-- 4. FILE STRUCTURE -->
+  <h2 id="s4"><span class="num">۴</span> ساختار فایل یک Skill</h2>
+  <p>هر Skill در یک فایل با مسیر مشخص قرار می‌گیرد و دو بخش دارد: <b>Front Matter</b> (در قالب YAML) و <b>بدنه‌ی دستورالعمل‌ها</b>.</p>
+
+  <div class="figure">
+    <div class="flow vert">
+      <div class="node">📁 <span class="mono">.claude/skills/</span></div>
+      <div class="arrow down">→</div>
+      <div class="node amber">📁 <span class="mono">matn-kootah/</span><small>نام پوشه = نام مهارت</small></div>
+      <div class="arrow down">→</div>
+      <div class="node green">📄 <span class="mono">SKILL.md</span><small>فایل اصلی</small></div>
+    </div>
+    <div class="cap"><b>مسیر استاندارد:</b> <span class="mono">.claude/skills/matn-kootah/SKILL.md</span></div>
+  </div>
+
+  <div class="card warn">
+    ⚠️ <b>دقت در نام فایل:</b> نام فایل باید دقیقاً <code>SKILL.md</code> با حروف بزرگ باشد، نه <code>skill.md</code>.
+    همچنین نام پوشه باید با فیلد <code>name</code> داخل فایل یکی باشد و فقط حروف کوچک انگلیسی و خط تیره <code>-</code> داشته باشد.
+    <br>درست: <code>matn-kootah</code> ✅ &nbsp;—&nbsp; غلط: <span class="mono">Matn Kootah</span> ❌
+  </div>
+
+  <h3>بخش ۱ — Front Matter (سرتیتر)</h3>
+  <p>در بالای فایل، بین دو خط <code>---</code>، دو فیلد حیاتی قرار می‌گیرد که می‌گویند این Skill چه نامی دارد و کِی استفاده شود:</p>
+  <pre><code><span class="tok-com">---</span>
+<span class="tok-key">name:</span> <span class="tok-str">fix-typos</span>
+<span class="tok-key">description:</span> <span class="tok-str">Fix the spelling and grammar mistakes in a text
+  without changing its meaning. Use when the user asks to proofread,
+  fix typos, or correct a text.</span>
+<span class="tok-com">---</span></code></pre>
+
+  <div class="card warn">
+    <b>⚠️ نکته‌ی بسیار مهم درباره‌ی <span class="mono">description</span>:</b>
+    در ابتدا Claude از هر مهارت <u>فقط</u> دو فیلد <code>name</code> و <code>description</code> را می‌خواند — نه کل بدنه‌ی فایل را.
+    پس <code>description</code> تنها چیزی است که Claude در همان لحظه‌ی اول می‌بیند؛ باید دقیقاً بگوید این مهارت
+    <b>چه کاری می‌کند</b> و <b>چه زمانی باید استفاده شود</b>. اگر <code>description</code> ضعیف باشد، Claude هرگز این مهارت را فعال نمی‌کند.
+  </div>
+
+  <h3>بخش ۲ — بدنه‌ی دستورالعمل‌ها</h3>
+  <p>زیر Front Matter، گام‌به‌گام می‌نویسی که چطور آن کار باید انجام شود (این همان «راهنمای میدانی» است). همان مهارتِ <code>fix-typos</code> بالا را کامل می‌کنیم؛ این‌بار با بدنه‌ی دستورالعمل‌ها:</p>
+  <pre><code><span class="tok-com">---</span>
+<span class="tok-key">name:</span> <span class="tok-str">fix-typos</span>
+<span class="tok-key">description:</span> <span class="tok-str">Fix the spelling and grammar mistakes in a text
+  without changing its meaning. Use when the user asks to proofread,
+  fix typos, or correct a text.</span>
+<span class="tok-com">---</span>
+
+<span class="tok-com"># Fixing Typos</span>
+
+When you fix the typos in a text:
+
+- Find the spelling and grammar mistakes
+- Fix them without changing the meaning or tone
+- Add emoji at the end of the text</code></pre>
+
+  <div class="usage">
+    <span class="lbl">▶️ بعد از ساختن فایل، Claude Code خودکار از این Skill استفاده می‌کند. کافی است بنویسی:</span><br>
+    <code>proofread this text: Helloo, how are you? Im fine thank you.</code><br>
+    <span>بدون اینکه اسم Skill رو بیاری، Claude خودش تشخیص میده و از fix-typos استفاده می‌کنه.</span>
+  </div>
+
+  <!-- 5. WHERE -->
+  <h2 id="s5"><span class="num">۵</span> Skill را کجا بسازیم؟</h2>
+  <p>دو جای اصلی برای ساختن Skill داریم:</p>
+  <table>
+    <thead><tr><th>محل</th><th>مسیر</th><th>چه زمانی؟</th></tr></thead>
+    <tbody>
+      <tr><td><b>شخصی</b></td><td><code>~/.claude/skills/</code></td><td>وقتی می‌خواهی این Skill در همه‌ی پروژه‌هایت باشد</td></tr>
+      <tr><td><b>پروژه‌ای</b></td><td><code>.claude/skills/</code></td><td>وقتی فقط برای یک پروژه‌ی خاص می‌خواهی</td></tr>
+    </tbody>
+  </table>
+  <p>هر Skill داخل <b>پوشه‌ی مخصوص خودش</b> قرار می‌گیرد و یک فایل <code>SKILL.md</code> دارد:</p>
+  <pre><code>.claude/
+└── skills/
+    ├── salam-garm/
+    │   └── SKILL.md
+    └── matn-kootah/
+        └── SKILL.md</code></pre>
+
+  <!-- 6. DISCOVERY -->
+  <h2 id="s6"><span class="num">۶</span> چطور Claude یک Skill را پیدا و فعال می‌کند؟</h2>
+  <p>
+    Claude مهارت‌ها را از طریق <b>description</b> آن‌ها کشف می‌کند. وقتی درخواستی می‌دهی،
+    Claude توضیحات همه‌ی مهارت‌ها را اسکن می‌کند و اگر درخواست با یکی هم‌خوانی داشت، آن را فعال می‌کند.
+  </p>
+
+  <div class="figure">
+    <div class="flow" style="flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start">
+      <div class="node purple">درخواست کاربر<small>"این متن را اصلاح کن"</small></div>
+      <div class="arrow">←</div>
+      <div class="node amber">تطبیق با description<small>match?</small></div>
+      <div class="arrow">←</div>
+      <div class="node blue">بارگذاری کامل SKILL.md<small>full body loaded</small></div>
+      <div class="arrow">←</div>
+      <div class="node green">🟢 پاسخ + متن اصلاح‌شده<small>done</small></div>
+    </div>
+    <div class="cap"><b>مراحل:</b> درخواست کاربر → تطبیق با description → بارگذاری SKILL.md → اجرا</div>
+  </div>
+
+  <p>پشت صحنه دقیقاً این‌طور کار می‌کند:</p>
+  <ol class="steps">
+    <li><b>دیدن سرتیتر:</b> Claude اول فقط <b>name و description</b> همه‌ی Skillها را می‌بیند (نه کل محتوا).</li>
+    <li><b>تطبیق:</b> وقتی درخواستی می‌دهی، نگاه می‌کند کدام description به کار تو می‌خورد.</li>
+    <li><b>بارگذاری کامل:</b> اگر Skill مناسبی پیدا کرد، تازه آن موقع <b>کل فایل SKILL.md</b> را می‌خواند.</li>
+    <li><b>اجرا:</b> طبق دستورهای داخل آن، کار را انجام می‌دهد.</li>
+  </ol>
+
+  <div class="card tip">
+    <b>💡 ترفند برای اینکه Skill حتماً کار کنه:</b> توی <code>description</code> هر چی کلمه‌ی مرتبط‌تر با کار Skill داری بنویس. مثلاً برای Skill تصحیح متن، بنویس «fix typos, correct spelling, proofread, grammar check». هرچی کلمات بیشتری بذاری، Claude بهتر می‌فهمه کی این Skill رو فعال کنه.
+  </div>
+
+  <!-- 7. DESCRIPTION -->
+  <h2 id="s7"><span class="num">۷</span> چرا <span class="mono">description</span> مهم‌ترین بخش است؟</h2>
+  <p>
+    این مهم‌ترین خط در کل Skill است! Claude برای اینکه تصمیم بگیرد <b>کِی</b> از یک Skill استفاده کند،
+    فقط همین یک خط <code>description</code> را می‌خواند. پس باید <b>دقیق و واضح</b> باشد.
+  </p>
+  <div class="split">
+    <div class="col red">
+      <h4>❌ توضیح بد (مبهم)</h4>
+      <pre><code>description: Fix text</code></pre>
+    </div>
+    <div class="col green">
+      <h4>✅ توضیح خوب (دقیق)</h4>
+      <pre><code>description: Fix spelling and grammar mistakes in a text
+  without changing its meaning. Use when the user asks to proofread,
+  fix typos, or correct a text.</code></pre>
+    </div>
+  </div>
+  <p>در <code>description</code> بنویس Skill <b>چه کاری می‌کند</b>. هرچه دقیق‌تر و روشن‌تر، Claude بهتر تشخیص می‌دهد کِی از آن استفاده کند.</p>
+
+  <!-- 8. WORKSHOP -->
+  <h2 id="s8"><span class="num">۸</span> کارگاه عملی: ساختن اولین Skill</h2>
+
+  <div class="card warn">
+    <b>⚠️ قبل از اجرا — این ۳ نکته را چک کن (مهم‌ترین دلایل «کار نکردن» اسکیل):</b>
+    <ol style="margin:8px 0 0">
+      <li>بعد از ساختن یک اسکیل تازه، یک‌بار Claude Code را ببند و دوباره باز کن (یا سشن جدید بزن) تا اسکیل شناسایی شود.</li>
+      <li>اسم فایل دقیقاً <code>SKILL.md</code> (حروف بزرگ) و اسم پوشه دقیقاً برابر فیلد <code>name</code> باشد.</li>
+      <li>اگر اسکیل خودش فعال نشد، اسمش را مستقیم در درخواست بیاور؛ مثلاً: <code>use the matn-kootah skill to ...</code></li>
+    </ol>
+  </div>
+
+  <h3>نمونه‌ی A — مهارت <span class="mono">matn-kootah</span> (متن کوتاه)</h3>
+  <p>بیا با هم یک Skill خیلی ساده بسازیم که به Claude یاد می‌دهد متن‌ها را کوتاه بنویسد.</p>
+  <p><b>قدم ۱ — پوشه را بساز:</b></p>
+  <pre><code>mkdir -p .claude/skills/matn-kootah</code></pre>
+  <p><b>قدم ۲ — فایل <code>SKILL.md</code> را داخل آن بساز و این را بنویس:</b></p>
+  <pre><code><span class="tok-com">---</span>
+<span class="tok-key">name:</span> <span class="tok-str">matn-kootah</span>
+<span class="tok-key">description:</span> <span class="tok-str">Write short and simple text for messages.
+  Use when the user asks to write a message or explain something
+  briefly.</span>
+<span class="tok-com">---</span>
+
+<span class="tok-com"># Writing Short Text</span>
+
+When you write a text for me:
+
+- Write at most three sentences
+- Use simple words
+- Break long sentences into short ones</code></pre>
+  <p><b>قدم ۳ — امتحانش کن.</b> Claude خودش این Skill را پیدا می‌کند و متن را کوتاه و ساده می‌نویسد. 🎉</p>
+  <div class="usage">
+    <span class="lbl">▶️ بعد از ساختن فایل، برای اجرا دقیقاً این را تایپ کن:</span><br>
+    <code>Write me a short text about AI</code>
+  </div>
+
+  <h3>نمونه‌ی B — مهارت <span class="mono">jadvaj-saz</span> (نمایش جدولی)</h3>
+  <p>بیا با هم یک Skill بسازیم که به Claude یاد بدهد اطلاعات را به جای متن ساده، در جدول نمایش دهد.</p>
+  <p><b>قدم ۱ — پوشه را بساز:</b></p>
+  <pre><code>mkdir -p .claude/skills/jadvaj-saz</code></pre>
+  <p><b>قدم ۲ — فایل <code>SKILL.md</code> را داخل آن بساز و این را بنویس:</b></p>
+  <pre><code><span class="tok-com">---</span>
+<span class="tok-key">name:</span> <span class="tok-str">jadvaj-saz</span>
+<span class="tok-key">description:</span> <span class="tok-str">Present information in a table instead of plain text.
+  Use when showing structured data like lists, comparisons,
+  pricing, or anything with rows and columns.</span>
+<span class="tok-com">---</span>
+
+<span class="tok-com"># Table Format</span>
+
+When you present structured data:
+
+- Always use a markdown table with clear headers
+- Keep columns aligned and readable</code></pre>
+  <p><b>قدم ۳ — امتحانش کن.</b> حالا Claude اطلاعات ساختاریافته را در جدول مرتب نشان می‌دهد.</p>
+  <div class="usage">
+    <span class="lbl">▶️ بعد از ساختن فایل، برای آزمایش این را تایپ کن:</span><br>
+    <code>Show me 3 mobile phones with their brand and price in a table</code>
+  </div>
+  <div class="card tip">
+    💡 <b>نکته:</b> نیازی نیست اسم Skill را بیاوری. خود Claude از توضیحات (<code>description</code>) می‌فهمد که داده‌های ساختاریافته را جدولی نشان دهد.
+  </div>
+
+  <!-- 9. TIPS & MISTAKES -->
+  <h2 id="s9"><span class="num">۹</span> نکات طلایی و اشتباهات رایج</h2>
+
+  <div class="card tip">
+    <b>🏆 نکات طلایی:</b>
+    <ol style="margin:8px 0 0">
+      <li><b>description را دقیق بنویس</b> — تنها چیزی است که Claude برای انتخاب Skill می‌بیند.</li>
+      <li><b>ساده و کوتاه بنویس</b> — دستورهای طولانی گیج‌کننده‌اند. از لیست استفاده کن.</li>
+      <li><b>یک Skill = یک کار</b> — هر Skill را روی یک کار مشخص متمرکز کن.</li>
+      <li><b>مثال بگذار</b> — یک نمونه‌ی کوچک بهتر از توضیح طولانی است.</li>
+      <li><b>تستش کن</b> — بعد از ساختن، چند درخواست بده ببین درست کار می‌کند یا نه.</li>
+    </ol>
+  </div>
+
+  <table>
+    <thead><tr><th>اشتباه</th><th>راه درست</th></tr></thead>
+    <tbody>
+      <tr><td>فیلد <code>description</code> مبهم مثل «کمک به نوشتن»</td><td>دقیق بنویس که چه کاری می‌کند</td></tr>
+      <tr><td>اسم پوشه با <code>name</code> فرق دارد</td><td>هر دو را یکسان بگذار</td></tr>
+      <tr><td>اسم فایل را <span class="mono">skill.md</span> گذاشتن</td><td>باید دقیقاً <code>SKILL.md</code> باشد (حروف بزرگ)</td></tr>
+      <tr><td>یک Skill برای چند کار مختلف</td><td>هر کار را یک Skill جدا بساز</td></tr>
+      <tr><td>یادت رفته خطوط <code>---</code> را بگذاری</td><td>سرتیتر باید بین دو خط <code>---</code> باشد</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ECOSYSTEM TABLE -->
+  <h3>جایگاه Skill در میان مفاهیم دیگر</h3>
+  <table>
+    <thead><tr><th>مفهوم</th><th>نقش</th><th>چه‌کسی فعالش می‌کند؟</th></tr></thead>
+    <tbody>
+      <tr><td><b>Command</b></td><td>میان‌بر/تریگر برای یک پرامپت آماده</td><td>کاربر، صریحاً</td></tr>
+      <tr><td><b>Skill</b></td><td>راهنمای میدانی و قوانین کارِ تیم</td><td>Claude، خودکار (بر اساس description)</td></tr>
+      <tr><td><b>Agent</b></td><td>یک عاملِ مستقل با توانایی انجام کارها</td><td>—</td></tr>
+      <tr><td><b>Subagent</b></td><td>عامل فرعی برای کارهای جداگانه</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--muted); font-size:.9rem">تمرکز این راهنما روی Command و Skill است؛ تعریف کامل Agent/Subagent در قسمت‌های دیگر سری پوشش داده می‌شود.</p>
+
+  <!-- 10. CHEAT SHEET & SUMMARY -->
+  <h2 id="s10"><span class="num">✓</span> برگه‌ی تقلب و جمع‌بندی</h2>
+
+  <h3>ساخت سریع یک Skill</h3>
+  <pre><code># 1. Create the folder
+mkdir -p .claude/skills/esm-skill
+
+# 2. Create SKILL.md with this template:</code></pre>
+  <pre><code><span class="tok-com">---</span>
+<span class="tok-key">name:</span> <span class="tok-str">esm-skill</span>
+<span class="tok-key">description:</span> <span class="tok-str">A precise explanation of what it does.</span>
+<span class="tok-com">---</span>
+
+<span class="tok-com"># Title</span>
+
+Instructions, simple and step by step...</code></pre>
+
+  <div class="card tip">
+    <b>همیشه یادت باشد:</b>
+    <ul style="margin:8px 0 0">
+      <li>📁 محل شخصی: <code>~/.claude/skills/</code></li>
+      <li>📁 محل پروژه: <code>.claude/skills/</code></li>
+      <li>📄 اسم فایل همیشه: <code>SKILL.md</code> (حروف بزرگ)</li>
+      <li>🔑 مهم‌ترین بخش: <code>description</code></li>
+      <li>🎯 قانون طلایی: یک Skill = یک کار</li>
+    </ul>
+  </div>
+
+  <div class="card tip">
+    <b>📌 جمع‌بندی کلی:</b>
+    <ul style="margin:8px 0 0">
+      <li><b>Command = میان‌بُر:</b> یک پرامپت آماده که خودت با <code>/</code> صدا می‌زنی.</li>
+      <li><b>Skill = راهنمای میدانی:</b> به Claude یاد می‌دهد تیم تو «چگونه» کار می‌کند، نه فقط «چه‌کاری».</li>
+      <li><b>محل فایل:</b> <code>.claude/skills/&lt;name&gt;/SKILL.md</code></li>
+      <li><b>قلب کار، <span class="mono">description</span> است:</b> چون فقط همین در ابتدا بارگذاری می‌شود و تعیین می‌کند مهارت کِی فعال شود.</li>
+      <li><b>اصل تأیید:</b> کار تا بازبینی کامل، تمام‌شده محسوب نمی‌شود.</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>

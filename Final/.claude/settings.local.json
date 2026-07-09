@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(fc-list)",
+      "Bash(curl -sI --max-time 8 https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css)",
+      "Bash(curl -s --max-time 15 \"https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css\")",
+      "Bash(python3 *)",
+      "Bash(command -v chromium chromium-browser google-chrome wkhtmltoimage)"
+    ]
+  }
+}
